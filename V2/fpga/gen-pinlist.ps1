@@ -88,7 +88,12 @@ foreach ($v in $br[1..($br.Count - 1)]) {
       $via = "$($p[10])$ch"
       $signal = $p[12]
       if (-not $v[4].StartsWith($port)) { throw "$key : signal differs between sheets ('$port' vs '$($v[4])')" }
-    } elseif ($p[9] -eq 'SPARE') { $port = 'spare'; $net = 'spare' } elseif ($p[9] -eq 'DEAD') { $port = '(1.35V, unusable)'; $net = 'NC (1.35V)' }
+    } elseif ($p[9] -eq 'SPARE') {
+      # A spare pin: no HDL port. Since 24 Nov 2026 the nine spares go to the spare-pin header U74, so a row
+      # with a Net (col N) is wired there: carrier part "direct -> U74", Ch "pin n (D4)".
+      $port = 'spare'; $net = if ($p[14]) { $p[14] } else { 'spare' }
+      if ($p[10]) { $via = "$($p[10])$(if ($p[11]) { " $($p[11])" })" }
+    } elseif ($p[9] -eq 'DEAD') { $port = '(1.35V, unusable)'; $net = 'NC (1.35V)' }
   } else {
     $port = $v[4]
   }

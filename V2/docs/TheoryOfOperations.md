@@ -20,7 +20,7 @@ Companion documents:
 * [DRAM.md](DRAM.md) - the DRAM controller: SIMM wiring, address multiplexing, access cycles and refresh.
 * [SRAMBurstProposal.md](SRAMBurstProposal.md) - what it would take to run the SRAM with synchronous (STERM) cycles and 2-1-1-1 burst cache fills.
 * [changes.md](changes.md) - the agreed and proposed changes (rework, CPLD edits, expansion-bus definition), grouped into change sets.
-* [NextPCB.md](NextPCB.md) - the routing, pin and parts list for the next main-board revision.
+* [NextPCB.md](NextPCB.md) - the next main board, V4, with the FPGA in place of the CPLDs: what to remove, add and rewire on the V3 schematic.
 * [timing/](timing/) - every timing diagram in these documents, as WaveDrom source plus rendered SVG.
 
 **Conventions.** Signal names are the schematic and CUPL names; a leading `n` means active low. BUSCTRL, DEVMAP and INTCTRL are the three ATF1508AS parts, and PTC is the ATF1504AS. Addresses are physical. Timing is quoted for a 20 MHz CPU clock (50 ns period), the schematic value, unless stated otherwise. The boards currently run at 12 or 16 MHz with a different Y1 oscillator. At those clocks each CPLD delay takes a smaller share of the clock, so most margins are larger; anything decided at a clock edge, such as DSACK sampling, behaves the same. Everything here comes from the schematic PDFs and the CUPL sources, cross-checked against the netlist: every CPLD pin assignment in the four CUPL sources matches the net it is wired to. Where a statement is an inference (a timing margin, for example) the text says so. Items that still need a scope, the logic analyser or a look at the fitted parts are marked **Check**.
@@ -675,7 +675,7 @@ The selected bit pulls `nINTx_OUT` low. On the next falling `PTCB_CLOCK` edge, `
   | /WE | `nBFLASH_WE` |
 
   Reprogramming works with the standard SST command sequences at 0x5555/0x2AAA (byte addresses within the 512 KB device).
-* **SRAM riser** (sheet 5 connector U6; `RoscoeSRAMboardV2.pdf`). Eight IS61C25616AL; the schematic says -10, but the fitted parts are 12 ns. Bank n uses an "upper" chip (D15-D0) and a "lower" chip (D31-D16):
+* **SRAM riser** (sheet 5 connector U6; `RoscoeSRAMboardV2.pdf`). Eight 256K x 16 SRAMs: the schematic says IS61C25616AL-10, but the fitted parts are Renesas R1RP0416D, 12 ns (`datasheets/R1RP0416D_Series.pdf`). Bank n uses an "upper" chip (D15-D0) and a "lower" chip (D31-D16):
 
   | Chip | Pin | Byte select |
   |---|---|---|
@@ -978,7 +978,7 @@ These are board-level changes suggested by the analysis. None is needed for the 
 | Bring CPU A2/A3 into the bus controller, and route two CPLD outputs to the SRAM's A0/A1 (riser pins A18/B18), plus `/CBREQ` and `/CBACK` | allows 2-1-1-1 burst fills without rework | [SRAMBurstProposal.md](SRAMBurstProposal.md) |
 | Drive IDE `/IOR` (U39/U42 pin 8) from a DEVMAP pin instead of `nCPU_RD` | gives the IDE sequencer full control of address setup (ATA t1) and strobe width | 12.5, 12.7 |
 | Route IDE IORDY (pin 27) to a DEVMAP input | lets slow devices stretch cycles | 12.1 |
-| Correct schematic labels: SRAM part number (12 ns parts are fitted), RTC symbol "DS12877", "common cathode" note on sheet 2 (the displays' common pins go to +5V) | documentation | 6, 11 |
+| Correct schematic labels: SRAM part number (R1RP0416D 12 ns parts are fitted), RTC symbol "DS12877", "common cathode" note on sheet 2 (the displays' common pins go to +5V) | documentation | 6, 11 |
 
 ---
 

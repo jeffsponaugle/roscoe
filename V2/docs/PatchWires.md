@@ -3,7 +3,7 @@
 **Schematic versions:**
 - **V2** (`schematic/RoscoeMainboardV2Final`) is the schematic the PCB was made from.
 - **V3** (`schematic/RoscoeMainboardV3`: .dch, .net and .pdf, exported 23 Nov 2026) is that same V2 PCB with the patches below, which got the system working. It records the boards as they are now. It is not a new PCB layout.
-- **V4** will be the next PCB: V3 plus the changes in [NextPCB.md](NextPCB.md). The FPGA migration ([Roscoe_FPGA_Redesign.md](../fpga/Roscoe_FPGA_Redesign.md)) starts from V4.
+- **V4** will be the next PCB: V3 with the FPGA ([Roscoe_FPGA_Redesign.md](../fpga/Roscoe_FPGA_Redesign.md)) in place of the CPLDs, plus the changes in [NextPCB.md](NextPCB.md).
 
 This page lists every patch on the V2 boards and the part that shows it in V3. Board status 2026-11-23: CS3, which includes CS1 and CS2. The reasons and the full notes are in [changes.md](changes.md).
 

@@ -60,7 +60,10 @@ The address, CAS and WE nets are shared by every socket. With four double-sided 
 Worked out on 2026-11-23, at the data-sheet limits:
 * An address line then carries about 380 pF, and an AHC157 takes up to about 51 ns to pull a bit down to VIL (34 ns typical). Section 3.3 assumes 7 ns.
 * The 74HCT245s are 28 ns through and 50-58 ns to turn around.
-* So V4 replaces U26-U28 with CY74FCT2257Ts, whose outputs have 25 ohm series resistors (about 31 ns worst case), and U29-U32 with 74AHCT245s ([NextPCB.md](NextPCB.md) Section 3).
+* So V4, the FPGA board, runs the DRAM side at 3.3 V ([NextPCB.md](NextPCB.md) Section 5):
+  * 74LVC257As in U26-U28's place, through 22 ohm. One set to start with, for board space: about 54 ns worst case, as slow as the AHC157s, but quicker in practice. A second set if the layout has room, each then driving two sockets (about 31 ns worst case);
+  * 74LVC245As for U29-U32;
+  * a jumper for the SIMMs' supply, so the sockets take 3.3 V or 5 V SIMMs.
 * The FPGA board's timing with these loads is in `fpga/Roscoe_FPGA_Redesign.md` section 16.
 
 ## 2 Address map

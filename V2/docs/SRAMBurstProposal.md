@@ -1,6 +1,6 @@
 # Proposal: synchronous and burst SRAM cycles
 
-**Status: proposal only, nothing here is implemented or tested.** This document works out what it would take to run Roscoe's 4 MB SRAM (eight IS61C25616AL-12 on the riser) with the MC68030's synchronous bus cycles and 2-1-1-1 burst cache fills, instead of today's asynchronous DSACK cycles. Background is in [TheoryOfOperations.md](TheoryOfOperations.md), Sections 4 and 7.
+**Status: proposal only, nothing here is implemented or tested.** This document works out what it would take to run Roscoe's 4 MB SRAM (eight Renesas R1RP0416D 12 ns parts on the riser) with the MC68030's synchronous bus cycles and 2-1-1-1 burst cache fills, instead of today's asynchronous DSACK cycles. Background is in [TheoryOfOperations.md](TheoryOfOperations.md), Sections 4 and 7.
 
 ## Summary
 
@@ -43,7 +43,7 @@ BUSCTRL does **not** have CPU A2/A3 as inputs; it only sees A31-A16 and A1-A0. I
 
 ## 3 Timing budget
 
-Assumptions: worst-case 68030 timing (address valid #6 = 25/20/14 ns at 20/25/33 MHz), CPLD maximum delays, no board delay, IS61C25616AL-12 (tAA = tACE = 12, tDOE = 6, tOHA = 3). Delays per CPLD level are -10 with slow slew: 14 ns to a pin, about 8 ns for a flop to its internal node; -7 with fast slew: 9.5 ns and about 6 ns. All times are measured from the rising edge that starts S0.
+Assumptions: worst-case 68030 timing (address valid #6 = 25/20/14 ns at 20/25/33 MHz), CPLD maximum delays, no board delay, R1RP0416D, 12 ns grade (tAA = tACS = 12, tOE = 6, tOH = 3; the IS61C25616AL-12 this first assumed has the same figures). Delays per CPLD level are -10 with slow slew: 14 ns to a pin, about 8 ns for a flop to its internal node; -7 with fast slew: 9.5 ns and about 6 ns. All times are measured from the rising edge that starts S0.
 
 **First long word** (STERM sampled at the rising edge of S2; data latched at the following falling edge):
 
@@ -67,9 +67,9 @@ Assumptions: worst-case 68030 timing (address valid #6 = 25/20/14 ns at 20/25/33
 | Deadline (next falling edge - #27) | 121 | 98 | 98 | 74 |
 | Margin | 12 | 4 | 10.5 | 1.5 |
 
-**Hold of the previous word.** The 68030 wants data held #30 after the latch edge: 12 ns at 20 MHz, 8 at 25, 6 at 33. The address changes no sooner than the counter's clock-to-output plus the output delay, and the SRAM then holds old data another tOHA = 3 ns. The ATF1508 data sheet specifies no minimum delays, so this cannot be proven on paper. It is exactly how Motorola's own 2-1-1-1 example (74F191 counters) works. Measure it, and if it is short, add a few ns with fast-slew off on those two outputs (they are not otherwise critical).
+**Hold of the previous word.** The 68030 wants data held #30 after the latch edge: 12 ns at 20 MHz, 8 at 25, 6 at 33. The address changes no sooner than the counter's clock-to-output plus the output delay, and the SRAM then holds old data another tOH = 3 ns. The ATF1508 data sheet specifies no minimum delays, so this cannot be proven on paper. It is exactly how Motorola's own 2-1-1-1 example (74F191 counters) works. Measure it, and if it is short, add a few ns with fast-slew off on those two outputs (they are not otherwise critical).
 
-**Writes** (3 clocks): a falling-edge flop at the end of S2 (75 ns) asserts STERM at about 84 ns, and the CPU recognises it at the 100 ns rising edge. A rising-edge flop on that same edge ends the SRAM write through the byte selects at about 109 ns. Write data has been valid since 75 ns (#23), so tSD is about 34 ns against 6 needed. The write pulse is about 50 ns against 9, and the data is still held by the CPU until AS negates (125 ns or later).
+**Writes** (3 clocks): a falling-edge flop at the end of S2 (75 ns) asserts STERM at about 84 ns, and the CPU recognises it at the 100 ns rising edge. A rising-edge flop on that same edge ends the SRAM write through the byte selects at about 109 ns. Write data has been valid since 75 ns (#23), so tDW is about 34 ns against 6 needed. The write pulse is about 50 ns against 8 (tBW), and the data is still held by the CPU until AS negates (125 ns or later).
 
 ## 4 Proposed implementation
 

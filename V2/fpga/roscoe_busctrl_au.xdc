@@ -23,10 +23,10 @@ create_clock -period 62.500 -name cpu_clk [get_ports cpu_clk]
 
 ## ---- Pins:  port  <-  Roscoe pin (1-136), Br hole, Au pin, carrier part and channel, 5V-side net ----
 
-## CPU clock: Y1 -> U_CLK (74LVC1G34) -> 33R -> MRCC pin A41. Keep A39 (its N partner) empty, A47 static, A33/A45 slow or static.
+## CPU clock: Y1 -> U_CLK (74LVC1G34) -> 33R -> MRCC pin A41. A39 (its N partner) static or slow only, A47 static, A33/A45 slow or static (A39, A33, A45 go to the spare-pin header U74).
 set_property -dict {PACKAGE_PIN D4 IOSTANDARD LVCMOS33} [get_ports {cpu_clk}]                ;# pin  22  J8-8 A41 U_CLK ch1          CPU CLK (33R series at U_CLK out)
 
-## Address A8-A15 (U_IN1, 74LVC244A)
+## Address A8-A15 (U_IN1, 74LVC541A)
 set_property -dict {PACKAGE_PIN P10 IOSTANDARD LVCMOS33} [get_ports {cpu_a_hi[8]}]           ;# pin  78  J12-8 B41 U_IN1 ch1         A8
 set_property -dict {PACKAGE_PIN N11 IOSTANDARD LVCMOS33} [get_ports {cpu_a_hi[9]}]           ;# pin  79  J12-9 B47 U_IN1 ch2         A9
 set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {cpu_a_hi[10]}]           ;# pin  80  J12-10 B53 U_IN1 ch3        A10
@@ -97,7 +97,7 @@ set_property -dict {PACKAGE_PIN T4 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_p
 set_property -dict {PACKAGE_PIN M5 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {cpu_d[31]}] ;# pin 112  J14-14 B78 U_DATA ch8       D31 (B side; A side to the FPGA)
 set_property -dict {PACKAGE_PIN N1 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {data_oe_n}] ;# pin 108  J14-10 B54 U_DATA /OE       -> /OE (DIR = CPU R/W directly)
 
-## U_CPU (74LVC244A): DSACK0/1 three-stated with their shared enable (group 1); STERM, CIIN, CBACK always driven (group 2)
+## U_CPU (74LVC244A): DSACK0/1 three-stated with their shared enable (group 1); STERM, CIIN, CBACK always driven (group 2, with BERR on ch8)
 set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {cback_n}] ;# pin  45  J10-3 A12 U_CPU ch7         ~CBACK (group 2, /2OE = GND); floating on V2
 set_property -dict {PACKAGE_PIN J3 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {ciin_n}] ;# pin  47  J10-5 A24 U_CPU ch6         ~CIIN (group 2, /2OE = GND)
 set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {dsack_d[0]}] ;# pin  46  J10-4 A18 U_CPU ch1         ~DSACK0 (group 1, /1OE = dsack_oe_n)
@@ -105,15 +105,15 @@ set_property -dict {PACKAGE_PIN L2 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_p
 set_property -dict {PACKAGE_PIN K2 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {dsack_oe_n}] ;# pin  32  J9-4 A16 U_CPU /1OE         -> /1OE (DSACK0/1; ch3-4 unused)
 set_property -dict {PACKAGE_PIN H3 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {sterm_n}] ;# pin  33  J9-5 A22 U_CPU ch5          ~STERM (group 2, /2OE = GND)
 
-## BERR, push-pull through U_MEM2 (74AHCT541), as BUSCTRL drives it today
-set_property -dict {PACKAGE_PIN R13 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {berr_n}] ;# pin 102  J14-4 B18 U_MEM2 ch2        ~BERR (68030), push-pull as BUSCTRL drives it today
+## BERR, push-pull through U_CPU ch8 (74LVC244A group 2, always driven), as BUSCTRL drives it today; on U_MEM2 until 24 Nov 2026
+set_property -dict {PACKAGE_PIN R13 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {berr_n}] ;# pin 102  J14-4 B18 U_CPU ch8         ~BERR (68030; group 2, /2OE = GND), push-pull as BUSCTRL drives it today
 
 ## IPL0-2 through U_MEM2 (74AHCT541)
 set_property -dict {PACKAGE_PIN T9 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {ipl_n[0]}] ;# pin 100  J14-2 B6 U_MEM2 ch5         ~IPL0 (68030)
 set_property -dict {PACKAGE_PIN M16 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {ipl_n[1]}] ;# pin 105  J14-7 B36 U_MEM2 ch6        ~IPL1 (68030)
 set_property -dict {PACKAGE_PIN N13 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {ipl_n[2]}] ;# pin 106  J14-8 B42 U_MEM2 ch7        ~IPL2 (68030)
 
-## RAS0-7 through U_DRAM1 (74AHCT541), each with 15R in series at the output
+## RAS0-7 through U_DRAM1 (74LVC541A on the board 3V3), each with 15R in series at the output
 set_property -dict {PACKAGE_PIN T8 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {ras_n[0]}] ;# pin  58  J11-2 B3 U_DRAM1 ch1        ~RAS0
 set_property -dict {PACKAGE_PIN T5 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {ras_n[1]}] ;# pin  59  J11-3 B9 U_DRAM1 ch2        ~RAS1
 set_property -dict {PACKAGE_PIN R7 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {ras_n[2]}] ;# pin  60  J11-4 B15 U_DRAM1 ch3       ~RAS2
@@ -123,15 +123,15 @@ set_property -dict {PACKAGE_PIN P11 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_
 set_property -dict {PACKAGE_PIN N12 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {ras_n[6]}] ;# pin  65  J11-9 B45 U_DRAM1 ch7       ~RAS6
 set_property -dict {PACKAGE_PIN M1 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {ras_n[7]}] ;# pin  66  J11-10 B51 U_DRAM1 ch8      ~RAS7
 
-## CAS0-3 (each with 15R in series), MUX and the data-buffer /OE through U_DRAM2 (74AHCT541); the buffer DIR is CPU R/W
+## CAS0-3 (each with 15R in series), MUX and the data-buffer /OE through U_DRAM2 (74LVC541A on the board 3V3); the buffer DIR is CPU R/W
 set_property -dict {PACKAGE_PIN N2 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {cas_n[0]}] ;# pin  67  J11-11 B57 U_DRAM2 ch1      ~CAS0
 set_property -dict {PACKAGE_PIN P3 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {cas_n[1]}] ;# pin  68  J11-12 B63 U_DRAM2 ch2      ~CAS1
 set_property -dict {PACKAGE_PIN M4 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {cas_n[2]}] ;# pin  69  J11-13 B69 U_DRAM2 ch3      ~CAS2
 set_property -dict {PACKAGE_PIN L5 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {cas_n[3]}] ;# pin  70  J11-14 B75 U_DRAM2 ch4      ~CAS3
-set_property -dict {PACKAGE_PIN P8 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {dram_buf_oe_n}] ;# pin  75  J12-5 B23 U_DRAM2 ch8       ~DRAM_BUF_OE (AHCT245 /OE, new)
-set_property -dict {PACKAGE_PIN R5 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {dram_mux}] ;# pin  73  J12-3 B11 U_DRAM2 ch6       DRAM_MUX (FCT2257 S pins, U26-U28)
+set_property -dict {PACKAGE_PIN P8 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {dram_buf_oe_n}] ;# pin  75  J12-5 B23 U_DRAM2 ch8       ~DRAM_BUF_OE (74LVC245A /OE, new)
+set_property -dict {PACKAGE_PIN R5 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {dram_mux}] ;# pin  73  J12-3 B11 U_DRAM2 ch6       DRAM_MUX (74LVC257A select pins, both mux sets)
 
-## DRAM WE through U_DRAM3 (74AHCT541) ch1 and ch2: WE_A to SIMM sockets 1-2, WE_B to sockets 3-4
+## DRAM WE through U_DRAM3 (74LVC541A on the board 3V3) ch1 and ch2: WE_A to SIMM sockets 1-2, WE_B to sockets 3-4
 set_property -dict {PACKAGE_PIN T7 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {dram_we_n}] ;# pin  72  J12-2 B5 U_DRAM3 ch1+ch2    ~DRAM_WE -> WE_A (SIMM sockets 1-2) and WE_B (sockets 3-4)
 
 ## SRAM CE0-3 and byte enables through U_MEM1 (74AHCT541)
@@ -147,9 +147,9 @@ set_property -dict {PACKAGE_PIN T15 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_
 ## Flash CE through U_MEM2 (74AHCT541); the flash /WE is CPU R/W. (The 68882 select is a 74AHCT138 on the 5V side.)
 set_property -dict {PACKAGE_PIN R12 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {flash_ce_n}] ;# pin 101  J14-3 B12 U_MEM2 ch1        ~FLASH_CE
 
-## SRAM burst address BA3:BA2 (CPU A3:A2 plus the burst count) through U_MEM2 ch4 and U_DRAM2 ch7 (74AHCT541) to riser pins A18/B18
+## SRAM burst address BA3:BA2 (CPU A3:A2 plus the burst count) through U_MEM2 ch2 and ch4 (74AHCT541) to riser pins B18 and A18
 set_property -dict {PACKAGE_PIN B7 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {sram_ba[2]}] ;# pin  56  J10-14 A78 U_MEM2 ch4       SRAM_BA2 -> riser pin A18 (SRAM A0); was CPU A2
-set_property -dict {PACKAGE_PIN A5 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {sram_ba[3]}] ;# pin  25  J8-11 A59 U_DRAM2 ch7       SRAM_BA3 -> riser pin B18 (SRAM A1); was CPU A3
+set_property -dict {PACKAGE_PIN A5 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {sram_ba[3]}] ;# pin  25  J8-11 A59 U_MEM2 ch2        SRAM_BA3 -> riser pin B18 (SRAM A1); was CPU A3
 
 ## Expansion selects nEXP_VMEM_CS (A21) and nEXP_VIO_CS (A30) through U_MEM2 ch3/ch8 (74AHCT541), bussed to every slot
 set_property -dict {PACKAGE_PIN B6 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_ports {exp_vio_cs_n}] ;# pin  28  J8-14 A77 U_MEM2 ch8        ~EXP_VIO_CS (connector A30, bussed to every slot): 0x3000_0500-0x3000_05FF
@@ -169,3 +169,18 @@ set_property -dict {PACKAGE_PIN B4 IOSTANDARD LVCMOS33 SLEW SLOW DRIVE 8} [get_p
 # set_property -dict {PACKAGE_PIN P6  IOSTANDARD LVCMOS33} [get_ports {au_rst_n}]    ;# Au reset button (Br J17-4, unused on Roscoe), 10K pull-up
 # set_property -dict {PACKAGE_PIN P15 IOSTANDARD LVCMOS33} [get_ports {usb_rx}]      ;# FT2232 UART, FPGA input
 # set_property -dict {PACKAGE_PIN P16 IOSTANDARD LVCMOS33} [get_ports {usb_tx}]      ;# FT2232 UART, FPGA output
+
+## ---- Spare-pin header U74 (uncomment the ones the design uses) ----
+## The 9 spare bank-header pins, wired straight to a 2x10 header with the logic-analyzer headers' pinout:
+## CLK1 pin 3, CLK2 pin 2, D0-D6 pins 19-13, GND pin 20. Bare 3.3V FPGA pins, not 5V tolerant.
+## Outputs: add SLEW SLOW DRIVE 8, or DRIVE 4 on dbg_d4-dbg_d6. Those three sit at cpu_clk (dbg_d6 is A39, its pair
+## partner), so they carry slow or static signals only, never a clock.
+# set_property -dict {PACKAGE_PIN T14 IOSTANDARD LVCMOS33} [get_ports {dbg_clk1}]            ;# pin 103  J14-5 B24 U74 pin 3 (CLK1)
+# set_property -dict {PACKAGE_PIN R15 IOSTANDARD LVCMOS33} [get_ports {dbg_clk2}]            ;# pin 104  J14-6 B30 U74 pin 2 (CLK2)
+# set_property -dict {PACKAGE_PIN M6 IOSTANDARD LVCMOS33} [get_ports {dbg_d0}]               ;# pin  16  J8-2 A5 U74 pin 19 (D0)
+# set_property -dict {PACKAGE_PIN P9 IOSTANDARD LVCMOS33} [get_ports {dbg_d1}]               ;# pin  30  J9-2 A4 U74 pin 18 (D1)
+# set_property -dict {PACKAGE_PIN R6 IOSTANDARD LVCMOS33} [get_ports {dbg_d2}]               ;# pin  74  J12-4 B17 U74 pin 17 (D2)
+# set_property -dict {PACKAGE_PIN K5 IOSTANDARD LVCMOS33} [get_ports {dbg_d3}]               ;# pin  63  J11-7 B33 U74 pin 16 (D3)   shared with the Au Qwiic connector
+# set_property -dict {PACKAGE_PIN G1 IOSTANDARD LVCMOS33} [get_ports {dbg_d4}]               ;# pin   7  J7-7 A33 U74 pin 15 (D4)    slow or static only (diagonal to the clock)
+# set_property -dict {PACKAGE_PIN E5 IOSTANDARD LVCMOS33} [get_ports {dbg_d5}]               ;# pin   9  J7-9 A45 U74 pin 14 (D5)    slow or static only (diagonal to the clock)
+# set_property -dict {PACKAGE_PIN C4 IOSTANDARD LVCMOS33} [get_ports {dbg_d6}]               ;# pin   8  J7-8 A39 U74 pin 13 (D6)    static or slow only (the clock's pair partner)

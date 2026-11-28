@@ -1,7 +1,7 @@
 <#
   gen-diptrace-symbol.ps1 - write Roscoe_BrWide.elixml, a DipTrace component library (Component Editor dialect)
-  holding one component, Roscoe_BrWide_V2: the schematic symbol for the Alchitry Br Wide V2 with the Au
-  underneath, with the Br footprint attached.
+  holding one component, Roscoe_BrWide_V2: the schematic symbol for the Alchitry Br Wide V2 with the Au V2,
+  with the Br footprint attached (since 24 Nov 2026 the Br is mounted upside-down; see gen-diptrace.ps1 -Mount).
 
   Sources: BrWide_pinlist.csv (from gen-pinlist.ps1) for the pins, and Roscoe_BrWide.libxml (from gen-diptrace.ps1)
   for the footprint, which is copied in unchanged. Run those two first, then:
@@ -16,11 +16,12 @@
   the part origin and every pin's free end lands on the 0.1-inch grid.
 
   Pins: number = pad number = Roscoe's Br pin number (1-136). Name = the net from the pin list, cleaned up:
-    spare -> SPARE_<Au pin>, except A39 (the clock's partner, must stay empty) -> NC_A39
+    spare -> SPARE_<Au pin>, except A39 (the clock's partner) -> NC_A39. Since 24 Nov 2026 no hole is left spare:
+      the nine spares carry the spare-pin header U74's nets from the pin list (DBG_CLK1/2, DBG_D0-DBG_D6).
     NC (1.35V) -> NC_1V35, VCC (RAW in) -> VCC_RAW, VBSEL (= Au VBSEL_A) -> VBSEL_A,
     "+2.5V" (= Au VBSEL_B) -> VBSEL_B (the Br's silkscreen calls this hole +2.5V)
   ERC type: FPGA in/out/io -> Input/Output/Bidirectional; GND, AGND, +3V3, VCC_RAW, A1V8 -> Power; the rest
-  (config, JTAG, analog, spare, NC) -> Undefined. CPU_CLK has the clock mark.
+  (config, JTAG, analog, spare, the header's DBG_ lines, NC) -> Undefined. CPU_CLK has the clock mark.
 
   DipTrace geometry used here (checked against Roscoe's own DipTrace symbols): a pin's X/Y is its body end, on
   the body edge, and the pin runs Length away from the body. Orientation 0 = a pin on the left side (free end to
@@ -101,7 +102,7 @@ function Text([int]$id, [double]$x, [double]$y, [string]$text, [double]$size) {
 $w.WriteStartDocument()
 $w.WriteStartElement('Library')
 Attr 'Type' 'DipTrace-ComponentLibrary'; Attr 'Name' 'Roscoe Br Wide'
-Attr 'Hint' 'Alchitry Br Wide V2 (Au underneath) for Roscoe: 3-part symbol, pins 1-136, footprint attached'
+Attr 'Hint' 'Alchitry Br Wide V2 with the Au V2, for Roscoe: 3-part symbol, pins 1-136, footprint attached (its mounting is in the pattern)'
 Attr 'Version' '5.3.5.0'; Attr 'UID32' $uid; Attr 'Units' 'mm'
 
 # nested pattern library: the attached footprint, exactly as in Roscoe_BrWide.libxml
