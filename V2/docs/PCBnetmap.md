@@ -1,6 +1,6 @@
-# Roscoe V4i: net map
+# Roscoe V4j: net map
 
-**Generated 28 Nov 2026 from `schematic/RoscoeMainboardV4i.net`** (exported 8:05 AM). Every signal net, by sheet: what drives it, what reads it, its pull-up or pull-down, any series resistor, and the sweep's verdict. A net that runs through a series resistor (33 ohm into the FPGA, 15 ohm on RAS/CAS, 22 ohm on the address arrays, clocks and IDE strobes, and the IDE LEDs' 470 ohm) is one row, with both names. Power and ground nets are left out. What's still to do is in [PCBtodo.md](PCBtodo.md).
+**Generated 29 Nov 2026 from `schematic/RoscoeMainboardV4j.net`** (exported 11:26 AM). Every signal net, by sheet: what drives it, what reads it, its pull-up or pull-down, any series resistor, and the sweep's verdict. A net that runs through a series resistor (33 ohm into the FPGA, 15 ohm on RAS/CAS, 22 ohm on the address arrays, clocks and IDE strobes, and the IDE LEDs' 470 ohm) is one row, with both names. Power and ground nets are left out. What's still to do is in [PCBtodo.md](PCBtodo.md).
 
 **How it was checked.**
 * **Directions:** every pin has one, from the part's data sheet or its logic family: the 68030, 68882, DS12887, ST16C2550, SST39SF040, the SRAM riser, the SIMMs, IOCTRL (from its PLD), the Br (from `fpga/BrWide_pinlist.csv`), and the off-board side of the IDE, slot and ATX connectors.
@@ -8,13 +8,13 @@
 * **Levels:** every driver against every load. A 3.3 V or TTL-level high into a 5 V CMOS (AC, AHC, HC) input is flagged, and so is any 5 V reaching a 3.3 V-only pin.
 * **Supplies:** read from the netlist. The rails are 5V (the +5V symbol), 3V3_ATX, +3V3_FPGA, 5VALWAYSON, and DRAMPOWER for the SIMM sockets (from J9). Every IC's supply pins sit on their intended rail, and each pull resistor's rail below is the net its far end sits on.
 
-**Verdicts:** 509 signal nets; 9 flagged, listed first, each with a note where it's expected. **ok** means a driver (or a pull for a static line), at least one load, and levels that work.
+**Verdicts:** 508 signal nets; 8 flagged, listed first, each with a note where it's expected. **ok** means a driver (or a pull for a static line), at least one load, and levels that work.
 
 **Table columns:** *Driven by* holds outputs, three-state and open-drain pins, and the off-board side of connectors (a card, a drive). *Read by* holds inputs. Bidirectional pins (data buses) appear in both.
 
-## NextPCB names on the V4i schematic
+## NextPCB names on the V4j schematic
 
-| NextPCB | V4i schematic | Notes |
+| NextPCB | V4j schematic | Notes |
 |---|---|---|
 | Rails +5V (VCC), 3V3, 3V3_FPGA, VDRAM | 5V, 3V3_ATX, +3V3_FPGA, DRAMPOWER | net names; the +5V symbol makes a net called 5V |
 | J32, the Br Wide | J13 |  |
@@ -29,8 +29,8 @@
 | U74, the spare-pin header | U71 |  |
 | RN1-RN5, RN6 | R137-R141, R142 | YC358TJK-0710KL, 10K bussed (T-type: common on pins 5 and 10, tied inside) |
 | Address muxes U26, U27, U28 | U26, U72, U27 | U72 does NextPCB's U27 (bits 4-7), and U27 its U28 (bits 8-11) |
-| DRAM_AM0-AM11, the mux outputs (5) | DRAM_MA0-MA11 | between the muxes and R147-R149 |
-| RN7, RN8, RN9 | R147, R148, R149 | YC124-FR-0722RL, 22 ohm isolated (pairs 1-8, 2-7, 3-6, 4-5), at U26, U72 and U27 |
+| DRAM_AM0-AM11, the mux outputs (5) | no names (Net_...) | between the muxes and R12, R147 and R148; V4i called them DRAM_MA0-MA11 |
+| RN7, RN8, RN9 | R12, R147, R148 | YC324-JK-0722RL, 22 ohm isolated (pairs 1-8, 2-7, 3-6, 4-5), at U26, U72 and U27: each mux's 1Y-4Y on pins 4-1, DRAM_A on pins 5-8 |
 | AS, R/W pull-ups; DONE pull-down; RTC_A_SEL pull-down | R145, R144; R143; R146 |  |
 | IOCTRL's four required pull-ups (4.7) | R1, R20, R21, R22 | on nCPU_RD, nIDE1_BUFFER_EN, nIDE2_BUFFER_EN and RTC_D_SEL |
 | Slot IRQ pull-ups (Sections 6 and 8) | R58, R18, R19 | R58 is drawn on the BUSDRVR sheet, R18 and R19 on the IOCTL sheet |
@@ -55,7 +55,6 @@
 | PWROK_ATX | U64 PWR_OK | U65 PWR_OK |  | LEVEL: U65 (POWER_CONTROLLER) needs a CMOS high (a TTL-level output into a CMOS input, unchanged since V3; ATX supplies drive PWR_OK near 5 V) |
 | UARTA_RIA | - | U36 /RIA | J21 | NO PULL: floats while J21 is open (J21 (RIA/BOOTSEL) ties it to GND or to R301: always fit its shunt) |
 | UARTOSCPD | U36 XTAL2 | - | R4 2k to 5V | unused output (the UART's XTAL2 output, with R4 as on V3; the UART's clock comes from the oscillator on XTAL1) |
-| nEXP_CACHE_CTRL | - | - | R12 10k to 5V | unused net: only R12 (V4i disconnected slot pin A28, so R12 pulls up nothing: delete R12 (PCBtodo 1)) |
 | nEXP_INT5A | U46 EXP_INT5A, U47 EXP_INT5A, U48 EXP_INT5A | - | R59 10k to 5V | unused output (an unused slot line, bussed to every slot with R59's pull-up (NextPCB 8)) |
 
 ## Sheet SUPPORT
@@ -105,38 +104,38 @@
 
 | Net | Driven by | Read by | Series, pulls, LEDs, headers | Verdict |
 |---|---|---|---|---|
-| CPU_A0 | U2 A0 | U16 A0, U3 A0, U34 A0, U36 A0, U49 A0 |  | ok |
-| CPU_A1 | U2 A1 | U16 A1, U22 A1, U3 A1, U34 A1, U36 A1, U49 A1 |  | ok |
-| CPU_A10 | U2 A10 | U12 A2, U27 1I1, U3 A10, U50 A2, U6 A10 |  | ok |
-| CPU_A11 | U2 A11 | U12 A3, U27 2I1, U3 A11, U50 A3, U6 A11 |  | ok |
-| CPU_A12 | U2 A12 | U12 A4, U27 3I1, U3 A12, U50 A4, U6 A12 |  | ok |
-| CPU_A13 | U2 A13 | U12 A5, U27 4I1, U3 A13, U50 A5, U6 A13 | J3 | ok |
-| CPU_A14 | U2 A14 | U12 A6, U26 2I0, U3 A14, U50 A6, U6 A14 |  | ok |
-| CPU_A15 | U2 A15 | U12 A7, U26 3I0, U3 A15, U50 A7, U6 A15 |  | ok |
-| CPU_A16 | U2 A16 | U14 A0, U26 4I0, U3 A16, U51 A0, U6 A16, U68 E2 |  | ok |
-| CPU_A17 | U2 A17 | U14 A1, U3 A17, U51 A1, U6 A17, U68 E3, U72 1I0 |  | ok |
-| CPU_A18 | U2 A18 | U14 A2, U3 A18, U51 A2, U6 A18, U72 2I0 |  | ok |
-| CPU_A19 | U2 A19 | U14 A3, U51 A3, U6 A19, U68 E1, U72 3I0 |  | ok |
-| CPU_A2 | U2 A2 | U17 A4, U22 A2, U26 1I1, U3 A2, U34 A2, U36 A2, U49 A2 |  | ok |
-| CPU_A20 | U2 A20 | U14 A4, U51 A4, U72 4I0 |  | ok |
-| CPU_A21 | U2 A21 | U14 A5, U27 1I0, U51 A5 |  | ok |
-| CPU_A22 | U2 A22 | U14 A6, U27 2I0, U51 A6 |  | ok |
-| CPU_A23 | U2 A23 | U14 A7, U27 3I0, U51 A7 |  | ok |
-| CPU_A24 | U2 A24 | U15 A0, U27 4I0, U52 A0 |  | ok |
-| CPU_A25 | U2 A25 | U15 A1, U52 A1 | J3 | ok |
-| CPU_A26 | U2 A26 | U15 A2, U52 A2 |  | ok |
-| CPU_A27 | U2 A27 | U15 A3, U52 A3 |  | ok |
-| CPU_A28 | U2 A28 | U15 A4, U52 A4 |  | ok |
-| CPU_A29 | U2 A29 | U15 A5, U52 A5 |  | ok |
-| CPU_A3 | U2 A3 | U17 A5, U22 A3, U26 2I1, U3 A3, U34 A3, U49 A3 |  | ok |
-| CPU_A30 | U2 A30 | U15 A6, U52 A6 |  | ok |
-| CPU_A31 | U2 A31 | U15 A7, U52 A7 |  | ok |
-| CPU_A4 | U2 A4 | U22 A4, U26 3I1, U3 A4, U34 A4, U49 A4, U6 A4 |  | ok |
-| CPU_A5 | U2 A5 | U26 4I1, U3 A5, U34 A5, U39 A7, U42 A7, U49 A5, U6 A5 |  | ok |
-| CPU_A6 | U2 A6 | U3 A6, U34 A6, U39 A6, U42 A6, U49 A6, U6 A6, U72 1I1 |  | ok |
-| CPU_A7 | U2 A7 | U3 A7, U34 A7, U39 A5, U42 A5, U49 A7, U6 A7, U72 2I1 |  | ok |
-| CPU_A8 | U2 A8 | U12 A0, U3 A8, U50 A0, U6 A8, U72 3I1 |  | ok |
-| CPU_A9 | U2 A9 | U12 A1, U3 A9, U50 A1, U6 A9, U72 4I1 |  | ok |
+| CPU_A0 | U2 A0 | U16 A0, U3 A0, U34 A0, U36 A0, U49 A6 |  | ok |
+| CPU_A1 | U2 A1 | U16 A1, U22 A1, U3 A1, U34 A1, U36 A1, U49 A7 |  | ok |
+| CPU_A10 | U2 A10 | U12 A2, U27 1I1, U3 A10, U50 A4, U6 A10 |  | ok |
+| CPU_A11 | U2 A11 | U12 A3, U27 2I1, U3 A11, U50 A5, U6 A11 |  | ok |
+| CPU_A12 | U2 A12 | U12 A4, U27 3I1, U3 A12, U50 A2, U6 A12 |  | ok |
+| CPU_A13 | U2 A13 | U12 A5, U27 4I1, U3 A13, U50 A3, U6 A13 | J3 | ok |
+| CPU_A14 | U2 A14 | U12 A6, U26 2I0, U3 A14, U50 A0, U6 A14 |  | ok |
+| CPU_A15 | U2 A15 | U12 A7, U26 3I0, U3 A15, U50 A1, U6 A15 |  | ok |
+| CPU_A16 | U2 A16 | U14 A0, U26 4I0, U3 A16, U51 A6, U6 A16, U68 E2 |  | ok |
+| CPU_A17 | U2 A17 | U14 A1, U3 A17, U51 A7, U6 A17, U68 E3, U72 1I0 |  | ok |
+| CPU_A18 | U2 A18 | U14 A2, U3 A18, U51 A4, U6 A18, U72 2I0 |  | ok |
+| CPU_A19 | U2 A19 | U14 A3, U51 A5, U6 A19, U68 E1, U72 3I0 |  | ok |
+| CPU_A2 | U2 A2 | U17 A4, U22 A2, U26 1I1, U3 A2, U34 A2, U36 A2, U49 A4 |  | ok |
+| CPU_A20 | U2 A20 | U14 A4, U51 A2, U72 4I0 |  | ok |
+| CPU_A21 | U2 A21 | U14 A5, U27 1I0, U51 A3 |  | ok |
+| CPU_A22 | U2 A22 | U14 A6, U27 2I0, U51 A0 |  | ok |
+| CPU_A23 | U2 A23 | U14 A7, U27 3I0, U51 A1 |  | ok |
+| CPU_A24 | U2 A24 | U15 A0, U27 4I0, U52 A6 |  | ok |
+| CPU_A25 | U2 A25 | U15 A1, U52 A7 | J3 | ok |
+| CPU_A26 | U2 A26 | U15 A2, U52 A4 |  | ok |
+| CPU_A27 | U2 A27 | U15 A3, U52 A5 |  | ok |
+| CPU_A28 | U2 A28 | U15 A4, U52 A2 |  | ok |
+| CPU_A29 | U2 A29 | U15 A5, U52 A3 |  | ok |
+| CPU_A3 | U2 A3 | U17 A5, U22 A3, U26 2I1, U3 A3, U34 A3, U49 A5 |  | ok |
+| CPU_A30 | U2 A30 | U15 A6, U52 A0 |  | ok |
+| CPU_A31 | U2 A31 | U15 A7, U52 A1 |  | ok |
+| CPU_A4 | U2 A4 | U22 A4, U26 3I1, U3 A4, U34 A4, U49 A2, U6 A4 |  | ok |
+| CPU_A5 | U2 A5 | U26 4I1, U3 A5, U34 A5, U39 A7, U42 A7, U49 A3, U6 A5 |  | ok |
+| CPU_A6 | U2 A6 | U3 A6, U34 A6, U39 A6, U42 A6, U49 A0, U6 A6, U72 1I1 |  | ok |
+| CPU_A7 | U2 A7 | U3 A7, U34 A7, U39 A5, U42 A5, U49 A1, U6 A7, U72 2I1 |  | ok |
+| CPU_A8 | U2 A8 | U12 A0, U3 A8, U50 A6, U6 A8, U72 3I1 |  | ok |
+| CPU_A9 | U2 A9 | U12 A1, U3 A9, U50 A7, U6 A9, U72 4I1 |  | ok |
 | CPU_D0 | U2 D0, U22 D0, U29 B0, U54 A8, U6 D0 | U2 D0, U22 D0, U29 B0, U54 A8, U6 D0 |  | ok |
 | CPU_D1 | U2 D1, U22 D1, U29 B1, U54 A7, U6 D1 | U2 D1, U22 D1, U29 B1, U54 A7, U6 D1 |  | ok |
 | CPU_D10 | U2 D10, U22 D10, U30 B2, U55 A6, U6 D10 | U2 D10, U22 D10, U30 B2, U55 A6, U6 D10 |  | ok |
@@ -172,20 +171,20 @@
 | CPU_FC0 | U2 FC0 | U16 A4, U68 A0 | U4 | ok |
 | CPU_FC1 | U2 FC1 | U16 A5, U68 A1 | U4 | ok |
 | CPU_FC2 | U2 FC2 | U16 A6, U68 A2 | U4 | ok |
-| CPU_RW | U2 R/W | U11 CPU_RW, U16 A7, U22 R_/W, U29 DIR, U3 /WE, U30 DIR, U31 DIR, U32 DIR, U33 R-/W, U35 DIR, U36 /IOW, U37 DIR, U38 DIR, U40 DIR, U41 DIR, U45 DIR, U53 A0, U6 nWR | R144 10K to 5V; U70 | ok |
+| CPU_RW | U2 R/W | U11 CPU_RW, U16 A7, U22 R_/W, U29 DIR, U3 /WE, U30 DIR, U31 DIR, U32 DIR, U33 R-/W, U35 DIR, U36 /IOW, U37 DIR, U38 DIR, U40 DIR, U41 DIR, U45 DIR, U53 A4, U6 nWR | R144 10K to 5V; U70 | ok |
 | CPU_SIZ0 | U2 SIZ0 | U16 A2, U53 A3 | U70 | ok |
-| CPU_SIZ1 | U2 SIZ1 | U16 A3, U53 A4 | U70 | ok |
+| CPU_SIZ1 | U2 SIZ1 | U16 A3, U53 A2 | U70 | ok |
 | nCPU_AS | U2 /AS | U11 nCPU_AS, U17 A0, U22 nAS, U53 A1 | R145 10K to 5V; U70 | ok |
 | nCPU_AVEC | - | U2 /AVEC | R49 10K to 5V | static: pull only |
 | nCPU_BGACK | - | U2 /BGACK | R11 10k to 5V | static: pull only |
 | nCPU_BR | - | U2 /BR | R50 10K to 5V | static: pull only |
 | nCPU_CBREQ | U2 /CBREQ | U17 A1 |  | ok |
+| nCPU_CDIS | - | U2 /CDIS | R63 10K to 5V | static: pull only |
 | nCPU_DS | U2 /DS | U22 nDS |  | ok |
 | nCPU_DSACK0 | U22 nDSACK0, U58 1Y0 | U2 /DSACK0 | R51 1K to 5V; U70 | ok |
 | nCPU_DSACK1 | U22 nDSACK1, U58 1Y1 | U2 /DSACK1 | R52 1K to 5V; U70 | ok |
 | nCPU_HALT | U2 /HALT | U1 6A | R8 10K to 5V; U4 | ok |
-| nSYS_RESET | U11 nSYS_RESET, U2 /RESET | U1 5A, U10 MR, U17 A2, U22 nRESET, U33 /RESET, U39 A0, U42 A0, U53 A2, U7 MR, U9 MR | R47 10K to 5V; D15, U70 | ok |
-| Net_479 | - | U2 /CDIS | R63 10K to 5V | static: pull only |
+| nSYS_RESET | U11 nSYS_RESET, U2 /RESET | U1 5A, U10 MR, U17 A2, U22 nRESET, U33 /RESET, U39 A0, U42 A0, U53 A0, U7 MR, U9 MR | R47 10K to 5V; D15, U70 | ok |
 | Net_480 | - | U2 /MMUDIS | R62 10K to 5V | static: pull only |
 
 ## Sheet DRAM
@@ -230,18 +229,18 @@
 | Net | Driven by | Read by | Series, pulls, LEDs, headers | Verdict |
 |---|---|---|---|---|
 | DRAMMUXSHUFFLE | - | U26 1I0 | J3 | NO PULL: floats while J3 is open (J3 (RAMSIZE) picks CPU_A13 or CPU_A25: always fit its shunt) |
-| DRAM_A0 / DRAM_MA0 | U26 1Y | U18 A0, U19 A0, U20 A0, U21 A0 | series R147 22 | ok |
-| DRAM_A1 / DRAM_MA1 | U26 2Y | U18 A1, U19 A1, U20 A1, U21 A1 | series R147 22 | ok |
-| DRAM_A10 / DRAM_MA10 | U27 3Y | U18 A10, U19 A10, U20 A10, U21 A10 | series R149 22 | ok |
-| DRAM_A11 / DRAM_MA11 | U27 4Y | U18 NC/A11, U19 NC/A11, U20 NC/A11, U21 NC/A11 | series R149 22 | ok |
-| DRAM_A2 / DRAM_MA2 | U26 3Y | U18 A2, U19 A2, U20 A2, U21 A2 | series R147 22 | ok |
-| DRAM_A3 / DRAM_MA3 | U26 4Y | U18 A3, U19 A3, U20 A3, U21 A3 | series R147 22 | ok |
-| DRAM_A4 / DRAM_MA4 | U72 1Y | U18 A4, U19 A4, U20 A4, U21 A4 | series R148 22 | ok |
-| DRAM_A5 / DRAM_MA5 | U72 2Y | U18 A5, U19 A5, U20 A5, U21 A5 | series R148 22 | ok |
-| DRAM_A6 / DRAM_MA6 | U72 3Y | U18 A6, U19 A6, U20 A6, U21 A6 | series R148 22 | ok |
-| DRAM_A7 / DRAM_MA7 | U72 4Y | U18 A7, U19 A7, U20 A7, U21 A7 | series R148 22 | ok |
-| DRAM_A8 / DRAM_MA8 | U27 1Y | U18 A8, U19 A8, U20 A8, U21 A8 | series R149 22 | ok |
-| DRAM_A9 / DRAM_MA9 | U27 2Y | U18 A9, U19 A9, U20 A9, U21 A9 | series R149 22 | ok |
+| DRAM_A0 / Net_123 | U26 1Y | U18 A0, U19 A0, U20 A0, U21 A0 | series R12 | ok |
+| DRAM_A1 / Net_124 | U26 2Y | U18 A1, U19 A1, U20 A1, U21 A1 | series R12 | ok |
+| DRAM_A10 / Net_635 | U27 3Y | U18 A10, U19 A10, U20 A10, U21 A10 | series R148 | ok |
+| DRAM_A11 / Net_636 | U27 4Y | U18 NC/A11, U19 NC/A11, U20 NC/A11, U21 NC/A11 | series R148 | ok |
+| DRAM_A2 / Net_125 | U26 3Y | U18 A2, U19 A2, U20 A2, U21 A2 | series R12 | ok |
+| DRAM_A3 / Net_126 | U26 4Y | U18 A3, U19 A3, U20 A3, U21 A3 | series R12 | ok |
+| DRAM_A4 / Net_629 | U72 1Y | U18 A4, U19 A4, U20 A4, U21 A4 | series R147 | ok |
+| DRAM_A5 / Net_630 | U72 2Y | U18 A5, U19 A5, U20 A5, U21 A5 | series R147 | ok |
+| DRAM_A6 / Net_631 | U72 3Y | U18 A6, U19 A6, U20 A6, U21 A6 | series R147 | ok |
+| DRAM_A7 / Net_632 | U72 4Y | U18 A7, U19 A7, U20 A7, U21 A7 | series R147 | ok |
+| DRAM_A8 / Net_31 | U27 1Y | U18 A8, U19 A8, U20 A8, U21 A8 | series R148 | ok |
+| DRAM_A9 / Net_634 | U27 2Y | U18 A9, U19 A9, U20 A9, U21 A9 | series R148 | ok |
 
 ## Sheet RTC
 
@@ -409,43 +408,43 @@
 
 | Net | Driven by | Read by | Series, pulls, LEDs, headers | Verdict |
 |---|---|---|---|---|
-| EXP_A0 | U49 Y0 | U46 EXP_A0, U47 EXP_A0, U48 EXP_A0 | U25 | ok |
-| EXP_A1 | U49 Y1 | U46 EXP_A1, U47 EXP_A1, U48 EXP_A1 | U25 | ok |
-| EXP_A10 | U50 Y2 | U46 EXP_A10, U47 EXP_A10, U48 EXP_A10 | U25 | ok |
-| EXP_A11 | U50 Y3 | U46 EXP_A11, U47 EXP_A11, U48 EXP_A11 | U25 | ok |
-| EXP_A12 | U50 Y4 | U46 EXP_A12, U47 EXP_A12, U48 EXP_A12 | U25 | ok |
-| EXP_A13 | U50 Y5 | U46 EXP_A13, U47 EXP_A13, U48 EXP_A13 | U25 | ok |
-| EXP_A14 | U50 Y6 | U46 EXP_A14, U47 EXP_A14, U48 EXP_A14 | U25 | ok |
-| EXP_A15 | U50 Y7 | U46 EXP_A15, U47 EXP_A15, U48 EXP_A15 | U25 | ok |
-| EXP_A16 | U51 Y0 | U46 EXP_A16, U47 EXP_A16, U48 EXP_A16 | U24 | ok |
-| EXP_A17 | U51 Y1 | U46 EXP_A17, U47 EXP_A17, U48 EXP_A17 | U24 | ok |
-| EXP_A18 | U51 Y2 | U46 EXP_A18, U47 EXP_A18, U48 EXP_A18 | U24 | ok |
-| EXP_A19 | U51 Y3 | U46 EXP_A19, U47 EXP_A19, U48 EXP_A19 | U24 | ok |
-| EXP_A2 | U49 Y2 | U46 EXP_A2, U47 EXP_A2, U48 EXP_A2 | U25 | ok |
-| EXP_A20 | U51 Y4 | U46 EXP_A20, U47 EXP_A20, U48 EXP_A20 | U24 | ok |
-| EXP_A21 | U51 Y5 | U46 EXP_A21, U47 EXP_A21, U48 EXP_A21 | U24 | ok |
-| EXP_A22 | U51 Y6 | U46 EXP_A22, U47 EXP_A22, U48 EXP_A22 | U24 | ok |
-| EXP_A23 | U51 Y7 | U46 EXP_A23, U47 EXP_A23, U48 EXP_A23 | U24 | ok |
-| EXP_A24 | U52 Y0 | U46 EXP_A24, U47 EXP_A24, U48 EXP_A24 | U24 | ok |
-| EXP_A25 | U52 Y1 | U46 EXP_A25, U47 EXP_A25, U48 EXP_A25 | U24 | ok |
-| EXP_A26 | U52 Y2 | U46 EXP_A26, U47 EXP_A26, U48 EXP_A26 | U24 | ok |
-| EXP_A27 | U52 Y3 | U46 EXP_A27, U47 EXP_A27, U48 EXP_A27 | U24 | ok |
-| EXP_A28 | U52 Y4 | U46 EXP_A28, U47 EXP_A28, U48 EXP_A28 | U24 | ok |
-| EXP_A29 | U52 Y5 | U46 EXP_A29, U47 EXP_A29, U48 EXP_A29 | U24 | ok |
-| EXP_A3 | U49 Y3 | U46 EXP_A3, U47 EXP_A3, U48 EXP_A3 | U25 | ok |
-| EXP_A30 | U52 Y6 | U46 EXP_A30, U47 EXP_A30, U48 EXP_A30 | U24 | ok |
-| EXP_A31 | U52 Y7 | U46 EXP_A31, U47 EXP_A31, U48 EXP_A31 | U24 | ok |
-| EXP_A4 | U49 Y4 | U46 EXP_A4, U47 EXP_A4, U48 EXP_A4 | U25 | ok |
-| EXP_A5 | U49 Y5 | U46 EXP_A5, U47 EXP_A5, U48 EXP_A5 | U25 | ok |
-| EXP_A6 | U49 Y6 | U46 EXP_A6, U47 EXP_A6, U48 EXP_A6 | U25 | ok |
-| EXP_A7 | U49 Y7 | U46 EXP_A7, U47 EXP_A7, U48 EXP_A7 | U25 | ok |
-| EXP_A8 | U50 Y0 | U46 EXP_A8, U47 EXP_A8, U48 EXP_A8 | U25 | ok |
-| EXP_A9 | U50 Y1 | U46 EXP_A9, U47 EXP_A9, U48 EXP_A9 | U25 | ok |
-| EXP_RW | U53 Y0 | U46 EXP_RW, U47 EXP_RW, U48 EXP_RW |  | ok |
+| EXP_A0 | U49 Y6 | U46 EXP_A0, U47 EXP_A0, U48 EXP_A0 | U25 | ok |
+| EXP_A1 | U49 Y7 | U46 EXP_A1, U47 EXP_A1, U48 EXP_A1 | U25 | ok |
+| EXP_A10 | U50 Y4 | U46 EXP_A10, U47 EXP_A10, U48 EXP_A10 | U25 | ok |
+| EXP_A11 | U50 Y5 | U46 EXP_A11, U47 EXP_A11, U48 EXP_A11 | U25 | ok |
+| EXP_A12 | U50 Y2 | U46 EXP_A12, U47 EXP_A12, U48 EXP_A12 | U25 | ok |
+| EXP_A13 | U50 Y3 | U46 EXP_A13, U47 EXP_A13, U48 EXP_A13 | U25 | ok |
+| EXP_A14 | U50 Y0 | U46 EXP_A14, U47 EXP_A14, U48 EXP_A14 | U25 | ok |
+| EXP_A15 | U50 Y1 | U46 EXP_A15, U47 EXP_A15, U48 EXP_A15 | U25 | ok |
+| EXP_A16 | U51 Y6 | U46 EXP_A16, U47 EXP_A16, U48 EXP_A16 | U24 | ok |
+| EXP_A17 | U51 Y7 | U46 EXP_A17, U47 EXP_A17, U48 EXP_A17 | U24 | ok |
+| EXP_A18 | U51 Y4 | U46 EXP_A18, U47 EXP_A18, U48 EXP_A18 | U24 | ok |
+| EXP_A19 | U51 Y5 | U46 EXP_A19, U47 EXP_A19, U48 EXP_A19 | U24 | ok |
+| EXP_A2 | U49 Y4 | U46 EXP_A2, U47 EXP_A2, U48 EXP_A2 | U25 | ok |
+| EXP_A20 | U51 Y2 | U46 EXP_A20, U47 EXP_A20, U48 EXP_A20 | U24 | ok |
+| EXP_A21 | U51 Y3 | U46 EXP_A21, U47 EXP_A21, U48 EXP_A21 | U24 | ok |
+| EXP_A22 | U51 Y0 | U46 EXP_A22, U47 EXP_A22, U48 EXP_A22 | U24 | ok |
+| EXP_A23 | U51 Y1 | U46 EXP_A23, U47 EXP_A23, U48 EXP_A23 | U24 | ok |
+| EXP_A24 | U52 Y6 | U46 EXP_A24, U47 EXP_A24, U48 EXP_A24 | U24 | ok |
+| EXP_A25 | U52 Y7 | U46 EXP_A25, U47 EXP_A25, U48 EXP_A25 | U24 | ok |
+| EXP_A26 | U52 Y4 | U46 EXP_A26, U47 EXP_A26, U48 EXP_A26 | U24 | ok |
+| EXP_A27 | U52 Y5 | U46 EXP_A27, U47 EXP_A27, U48 EXP_A27 | U24 | ok |
+| EXP_A28 | U52 Y2 | U46 EXP_A28, U47 EXP_A28, U48 EXP_A28 | U24 | ok |
+| EXP_A29 | U52 Y3 | U46 EXP_A29, U47 EXP_A29, U48 EXP_A29 | U24 | ok |
+| EXP_A3 | U49 Y5 | U46 EXP_A3, U47 EXP_A3, U48 EXP_A3 | U25 | ok |
+| EXP_A30 | U52 Y0 | U46 EXP_A30, U47 EXP_A30, U48 EXP_A30 | U24 | ok |
+| EXP_A31 | U52 Y1 | U46 EXP_A31, U47 EXP_A31, U48 EXP_A31 | U24 | ok |
+| EXP_A4 | U49 Y2 | U46 EXP_A4, U47 EXP_A4, U48 EXP_A4 | U25 | ok |
+| EXP_A5 | U49 Y3 | U46 EXP_A5, U47 EXP_A5, U48 EXP_A5 | U25 | ok |
+| EXP_A6 | U49 Y0 | U46 EXP_A6, U47 EXP_A6, U48 EXP_A6 | U25 | ok |
+| EXP_A7 | U49 Y1 | U46 EXP_A7, U47 EXP_A7, U48 EXP_A7 | U25 | ok |
+| EXP_A8 | U50 Y6 | U46 EXP_A8, U47 EXP_A8, U48 EXP_A8 | U25 | ok |
+| EXP_A9 | U50 Y7 | U46 EXP_A9, U47 EXP_A9, U48 EXP_A9 | U25 | ok |
+| EXP_RW | U53 Y4 | U46 EXP_RW, U47 EXP_RW, U48 EXP_RW |  | ok |
 | nEXP_CPU_AS | U53 Y1 | U46 EXP_nCPU_AS, U47 EXP_nCPU_AS, U48 EXP_nCPU_AS |  | ok |
 | nEXP_CPU_SIZ0 | U53 Y3 | U46 EXP_nCPU_SIZ0, U47 EXP_nCPU_SIZ0, U48 EXP_nCPU_SIZ0 |  | ok |
-| nEXP_CPU_SIZ1 | U53 Y4 | U46 nEXP_CPU_SIZ1, U47 nEXP_CPU_SIZ1, U48 nEXP_CPU_SIZ1 |  | ok |
-| nEXP_SYS_RESET | U53 Y2 | U46 EXP_nSYS_RESET, U47 EXP_nSYS_RESET, U48 EXP_nSYS_RESET |  | ok |
+| nEXP_CPU_SIZ1 | U53 Y2 | U46 nEXP_CPU_SIZ1, U47 nEXP_CPU_SIZ1, U48 nEXP_CPU_SIZ1 |  | ok |
+| nEXP_SYS_RESET | U53 Y0 | U46 EXP_nSYS_RESET, U47 EXP_nSYS_RESET, U48 EXP_nSYS_RESET |  | ok |
 
 ## Sheet IOCTL
 
@@ -545,7 +544,6 @@
 | F_DBG_D4 | Br 7 (DBG_D4) | Br 7 (DBG_D4) | U71 | ok |
 | F_DBG_D5 | Br 9 (DBG_D5) | Br 9 (DBG_D5) | U71 | ok |
 | F_DBG_D6 | Br 8 (DBG_D6) | Br 8 (DBG_D6) | U71 | ok |
-| nEXP_CACHE_CTRL | - | - | R12 10k to 5V | unused net: only R12 (V4i disconnected slot pin A28, so R12 pulls up nothing: delete R12 (PCBtodo 1)) |
 | Net_458 | - | - | J8 | ok |
 
 ## Sheet LVC1

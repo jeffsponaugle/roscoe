@@ -1,6 +1,6 @@
 # Roscoe V4: the FPGA board
 
-**Version 1.9, 28 Nov 2026.** The revision history is at the end.
+**Version 1.10, 29 Nov 2026.** The revision history is at the end.
 
 V4 is the next main board, and the first with the FPGA. It is V3 with the three ATF1508 CPLDs and the PTC replaced by an Alchitry Au V2 FPGA module on a Br Wide breakout, plus every board fix collected since V2. Use this document to turn the V3 schematic into V4: what to delete, what to add, every new connection by pin number, and what changes on the nets that stay.
 
@@ -441,7 +441,7 @@ Everything that drives a SIMM pin runs from the board's 3V3, the ATX +3.3 V, so 
 | Net | Where | What |
 |---|---|---|
 | **VDRAM** (new) | U18-U21 pins 10, 30 and 59 (on VCC in V3) | Fed through a 3-pin header and shunt, next to the sockets, from 3V3 or VCC. Build it with the shunt on 3V3. All four sockets hold the same kind of SIMM: the data lines are shared, so a 5 V SIMM's read data would put 5 V on a 3.3 V SIMM's pins. A 5 V SIMM on 3.3 V just doesn't work; a 3.3 V SIMM on 5 V is overstressed. |
-| VDRAM capacitors | by the sockets | 100 uF bulk, plus 10 uF by each pair of sockets: a CBR refresh fires every rank at once, several amps for about 100 ns |
+| VDRAM capacitors | by the sockets | 100 uF bulk, plus 10 uF by each pair of sockets: a CBR refresh fires every rank at once, several amps for about 100 ns. V4j also puts two 0.1 uF at each socket's VCC pins. |
 | **3V3,** the ATX +3.3 V (U64 pins 1, 2, 12 and 13) | a pour to the DRAM area | On V3 it only reaches header J31. It now supplies the address muxes, U29-U32, U_DRAM1-U_DRAM3 and the VDRAM header. Four 3.3 V SIMMs draw well under 1 A on average. |
 | **3V3 decoupling** | at U26-U32, U_DRAM1-U_DRAM3, and U71-U73 if fitted | 0.1 uF at each part, on 3V3. The capacitors beside U26-U32 are on VCC in V3: move them to 3V3, or those parts have no local bypass. The netlist doesn't say which capacitors they are (Section 2), so pick them out by where they sit on the PCB. U_DRAM1-U_DRAM3 (and U71-U73) are new and get new ones. |
 
@@ -463,7 +463,7 @@ Both sets have the same pinout as V3's '157s, and the same SOIC-16 pattern: pin 
 | U27 (U72) | CPU_A17 | CPU_A6 | bit 4 | CPU_A18 | CPU_A7 | bit 5 | CPU_A19 | CPU_A8 | bit 6 | CPU_A20 | CPU_A9 | bit 7 |
 | U28 (U73) | CPU_A21 | CPU_A10 | bit 8 | CPU_A22 | CPU_A11 | bit 9 | CPU_A23 | CPU_A12 | bit 10 | CPU_A24 | CPU_A13 | bit 11 |
 
-**The 22 ohm arrays.** Bit n is net DRAM_AMn (new) between a mux and its array, and DRAM2_AMn (new) on the second set. The array pins below are for the usual 8-pin isolated x4 array (for example Bourns CAT16 isolated or Yageo YC164: R1 on pins 1-8, R2 on 2-7, R3 on 3-6, R4 on 4-5); check the pairing against the part you choose.
+**The 22 ohm arrays.** Bit n is net DRAM_AMn (new) between a mux and its array, and DRAM2_AMn (new) on the second set. The array pins below are for the usual 8-pin isolated x4 array (for example Bourns CAT16 isolated or Yageo YC164: R1 on pins 1-8, R2 on 2-7, R3 on 3-6, R4 on 4-5); check the pairing against the part you choose. V4j uses Yageo's YC324 (the same pairing, at 1.27 mm pitch) with the order reversed: 1Y on pins 4 and 5, down to 4Y on pins 1 and 8. Either order works, as long as each mux output and its SIMM line share one resistor.
 
 | Mux pin | Array pins (mux side, SIMM side) | RN7 (U26), RN8 (U27), RN9 (U28) | Second set: RN10 (U71), RN11 (U72), RN12 (U73) |
 |---|---|---|---|
@@ -516,7 +516,7 @@ Both sets have the same pinout as V3's '157s, and the same SOIC-16 pattern: pin 
 | vINT1A, vINT4A, vINT4B, vINT5B, vINT5C | To U_IN6 (Section 4.1) |
 | vINT2A, vINT2B, vINT3A, vINT3B, vINT4C, vINT5A, vINT5D, vINT6A, vINT6B, vINT7A | Deleted, with the inward buffers, the PTC and the debug button |
 | nEXP_8BDEV, nEXP_16BDEV, nEXP_32BDEV | No driver: slot pins B19, A20 and B20 are reserved. Delete the nets or leave them unconnected. |
-| nEXP_CACHE_CTRL | Unused: slot pin A28 is left unconnected (V4i). Delete R12 with it. |
+| nEXP_CACHE_CTRL | Unused: slot pin A28 is left unconnected (V4i), and its pull-up is gone (V4j, which reuses the name R12 for an address array). |
 | EXP_BC_CPLD1/2, EXP_DM_CPLD1/2, EXP_INT_CPLD2 | No driver: slot pins B26, B30, A31, B31 and B29 are unused. They still reach the logic headers' clock pins (U69, U23, U24); keep them as spare slot lines or delete them. An analyzer clock from the FPGA comes from U74's CLK1 and CLK2 instead (Section 4.8). |
 | CPU_D16-D23 | Lose the PTC only |
 | Inter-CPLD, JTAG-chain and test nets | Deleted (EXTRA_*, nDEV8/16/32BITCS, nDEV_WAIT, nINT_ACK_CYCLES, nINTCTRL_CS, nPTC_CS, RESET_CONTROL_IN, CPU_CLK_DIV16, JTAG_*, *TESTP*) |
@@ -572,7 +572,7 @@ Keep the two spare 10K pull-ups R44/R45 on header J23. They made the CS0 rework 
 | U35 (RTC data) | SN74AHC245 | **SN74AHCT245** | the DS12887 and the 68030 both promise only 2.4 V for a high |
 | U26-U28 (DRAM address muxes) | SN74AHC157D | **74LVC257A, SOIC-16 (same pattern), on 3V3; every output through 22 ohm (RN7-RN9). A second set (U71-U73, RN10-RN12) if the layout has room.** | Section 5 |
 | U29-U32 (DRAM data) | 74HCT245D | **74LVC245A on 3V3** | Section 5. The HCT245 takes 28 ns through, 58 to turn on and 50 to turn off at worst case (TI SCLS020); the LVC245A 6.3, 8.5 and 7.5. |
-| U49-U52 (expansion address A0-A31) | 74AHC244D | **74AHCT541** | TTL thresholds (below). The flow-through pinout routes the bus straight across: A1-A8 on pins 2-9, Y1-Y8 on pins 18-11. Both enables (pins 1 and 19) to GND, as now. |
+| U49-U52 (expansion address A0-A31) | 74AHC244D | **74AHCT541** | TTL thresholds (below). The flow-through pinout routes the bus straight across: A1-A8 on pins 2-9, Y1-Y8 on pins 18-11. Both enables (pins 1 and 19) to GND, as now. Any channel order works, as long as each signal's input and output share a channel: V4j reorders the bits within each package to suit the layout, and U53's signals too. |
 | U53 (expansion control out) | 74AHC244D, mixing directions with U68 | **74AHCT541, outward only:** ch1 CPU_RW to EXP_RW, ch2 nCPU_AS to nEXP_CPU_AS, ch3 nSYS_RESET to nEXP_SYS_RESET, ch4 CPU_SIZ0 to nEXP_CPU_SIZ0, ch5 CPU_SIZ1 to nEXP_CPU_SIZ1; ch6-ch8 inputs to GND | Of the inward lines only three remain, and they go straight to U_IN6, an LVC part with 5 V-tolerant TTL inputs. So U68 goes (Section 2). |
 | U34 (RTC address onto the DS12887's AD bus) | 74AHC244D | **74AHCT541**, rewired flow-through | TTL thresholds for `CPU_A0`-`A7`. A0-A7 (pins 2-9) take `CPU_A0`-`A7`, and Y0-Y7 (pins 18-11) drive `RTC_D0`-`D7`. Both enables (pins 1 and 19) stay on `RTC_A_SEL`. |
 | U39, U42 (IDE control and DA0-DA2) | 74AHC244D | **74AHCT541**, rewired flow-through | TTL thresholds for `CPU_A5`-`A7`, and for IOCTRL's strobes. A0-A7 (pins 2-9) take nSYS_RESET, the port's CSB and CSA, nIDE_RD, nIDE_WR, `CPU_A7`, `A6` and `A5`. Y0-Y7 (pins 18-11) drive the port's RESET, /CS1, /CS0, /IOR, /IOW, DA2, DA1 and DA0, the four strobes through their 22 ohm (7.1). Both enables (pins 1 and 19) on GND, as now. |
@@ -674,3 +674,4 @@ Bump the version with every change to this document, and add a row.
 | 1.7 | 27 Nov 2026 | **Matched to the V4f schematic.** U34, U39 and U42 are **74AHCT541s**, rewired flow-through (Section 7.2). For U34 that replaces 1.5's '244. Sections 4.6 and 6 give U39's and U42's new pins. Section 6's logic headers follow V4f: U5 pins 4, 17 and 18 carry nDRAM_BUF_OE, nDRAM_WE_B and nDRAM_WE_A, and U4 pin 19 takes IDE_IORDY. IOCTRL's spare pins 22 and 31 go to a 2-pin probe header (Sections 4.6 and 9). |
 | 1.8 | 27 Nov 2026 | **IDE DA0-DA2 resistors optional (Section 7.1; Jeff, left off for now).** The 22 ohm stays on /IOR, /IOW, /CS0 and /CS1. DA0-DA2 run straight from U39 and U42 to the connectors: a drive reads them only during a strobe, by which time they've settled. |
 | 1.9 | 28 Nov 2026 | **Matched to the V4i schematic.** Slot pins A22, B22 and B23 (nEXP_INT5D, 4C, 2B) and A28 (nEXP_CACHE_CTRL) are left unconnected on every slot. The optional pull-ups on A22, B22 and B23 go, and so does R12 (Sections 6 and 8). **Array commons (Section 4.7):** a note on where a bussed array's common comes out. V4h's Yageo L-type arrays shorted FPGA outputs together; V4i uses the T-type. |
+| 1.10 | 29 Nov 2026 | **Matched to the V4j schematic.** The DRAM address arrays are Yageo YC324 with the pin order reversed; either order works (Section 5). The expansion address buffers' channel order is free (7.2). Two 0.1 uF at each SIMM socket (Section 5). nEXP_CACHE_CTRL's pull-up is gone, and V4j reuses the name R12 (Section 6). |
