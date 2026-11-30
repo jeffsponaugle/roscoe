@@ -1,6 +1,6 @@
 # Roscoe V4: the FPGA board
 
-**Version 1.14, 29 Nov 2026.** The revision history is at the end.
+**Version 1.15, 29 Nov 2026.** The revision history is at the end.
 
 V4 is the next main board, and the first with the FPGA. It is V3 with the three ATF1508 CPLDs and the PTC replaced by an Alchitry Au V2 FPGA module on a Br Wide breakout, plus every board fix collected since V2. Use this document to turn the V3 schematic into V4: what to delete, what to add, every new connection by pin number, and what changes on the nets that stay.
 
@@ -635,6 +635,7 @@ Address, data, R/W, SIZ, the clock, reset, power and grounds stay as they are (F
   * Sector and IDENTIFY data now arrive in a PC's byte order, so the per-word swap goes. TheoryOfOperations 12.3 describes V3's order.
   * The 8-bit task-file registers are now on D31-D24, the even byte. The IDE window (0x4000_0000-0x4000_03FF) is a 16-bit port in `busctrl.v`, so read and write each register at its even byte address, where V3 used the odd one. DA0-DA2 are CPU_A5-A7, so the registers sit 0x20 apart.
   * The fast Data-register window (+0x800) changes only in its byte order.
+* **Everything else software sees differently on V4**, from the memory map and interrupt vectors to the PTC, reset and the new bus errors, is in [V3ToV4.md](V3ToV4.md).
 * **If an FPGA pin moves during layout:** change the workbook, run `fpga/gen-xdc.ps1` and `fpga/gen-pinlist.ps1`, regenerate the DipTrace files, then rerun `fpga/check-xdc.ps1` and `fpga/hdl/check-hdl.ps1` for timing.
   * Within a group most signals can swap freely.
   * But the half-clock outputs (nDSACK0/1, nDSACK_OE, DEV_CODE0-3, nDEV_EN, nCIIN, nSTERM, nCBACK) and AS must stay together in bank 35, and SRAM_BA2/3 and the card selects with them (FPGA doc section 7).
@@ -686,3 +687,4 @@ Bump the version with every change to this document, and add a row.
 | 1.12 | 29 Nov 2026 | **The board is ordered, without the supply protection (Jeff will try it first).** V4 went to fabrication from RoscoeMainboardV4Final and RoscoeV4PCBFinal, Gerbers in `schematic/RoscoeV4PCBFinal_gerber.zip` (introduction). 1.11's edits to Sections 1, 4, 5, 6, 9 and 11 are undone, and Section 12 now just says the protection isn't on V4; [PowerSupply.md](PowerSupply.md) keeps it. Section 10 keeps the note on U65's firmware. |
 | 1.13 | 29 Nov 2026 | **Matched to V4Final, the schematic the board was ordered from.** Its signals are V4j's. It drops eight 0.1 uF, among them C26 (3V3_ATX) and C112 (+3V3_FPGA); see PCBtodo 3. The board has one set of address muxes and none of the optional parts: no second mux set, no DRAM data arrays, no IDE DA0-DA2 resistors, and only the four required IOCTRL pull-ups. Sections 1, 5 and 7.2 say so. **Section 10:** with one set settled, the DRAM timing is a choice to make: keep one wait state and test, or add a second. **Section 12** is now "For a later board", and adds the IDE byte order. |
 | 1.14 | 29 Nov 2026 | **IDE byte lanes swapped on V4 (Jeff).** V4Final, re-exported at 7:30 PM, puts DD0-DD7 on CPU_D24-D31 and DD8-DD15 on CPU_D16-D23 (Section 6). The BIOS must change to match (Section 10), and the item leaves Section 12. The board was rerouted and its Gerbers rebuilt (introduction); every pad is where it was. |
+| 1.15 | 29 Nov 2026 | Section 10 points to the new [V3ToV4.md](V3ToV4.md), which lists every change software sees between V3 and V4. |
