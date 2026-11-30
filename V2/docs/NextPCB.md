@@ -1,6 +1,6 @@
 # Roscoe V4: the FPGA board
 
-**Version 1.11, 29 Nov 2026.** The revision history is at the end.
+**Version 1.14, 29 Nov 2026.** The revision history is at the end.
 
 V4 is the next main board, and the first with the FPGA. It is V3 with the three ATF1508 CPLDs and the PTC replaced by an Alchitry Au V2 FPGA module on a Br Wide breakout, plus every board fix collected since V2. Use this document to turn the V3 schematic into V4: what to delete, what to add, every new connection by pin number, and what changes on the nets that stay.
 
@@ -21,7 +21,7 @@ V4 is the next main board, and the first with the FPGA. It is V3 with the three 
 **Schematic versions:**
 * **V2** (`schematic/RoscoeMainboardV2Final`) is the schematic the PCB was made from.
 * **V3** (`schematic/RoscoeMainboardV3`, 23 Nov 2026) is that same PCB with the patches that got the system working ([PatchWires.md](PatchWires.md)). It records the boards as they are.
-* **V4** is V3 plus everything below.
+* **V4** is V3 plus everything below. The board was ordered on 29 Nov 2026 from `schematic/RoscoeMainboardV4Final` and `schematic/RoscoeV4PCBFinal.dip`, with the Gerbers in `schematic/RoscoeV4PCBFinal_gerber.zip` (four layers: Top, GND, VCC, Bottom). Its IDE byte lanes were then swapped (Section 6), and the board was rerouted, with new Gerbers at 7:30 PM. No part moved.
 
 **FPGA-side net names.** Give every net between the Br module and a translator an `F_` prefix: `F_nRAS0`, `F_A16`, `F_CPU_CLK`, and `F_RW` for the Br's R/W. Several Br pin names (CPU_CLK, nSYS_RESET, DRAM_MUX, nDRAM_WE, nEXP_ACK, nEXP_VMEM_CS, nEXP_VIO_CS, SRAM_BA2, SRAM_BA3) are also V3 board nets, and a label with the same name would short the two sides of a translator together. The exceptions are the lines that go straight from the FPGA to IOCTRL (DEV_CODE0-3, nDEV_EN and FPGA_DONE) and to the spare-pin header U74 (DBG_CLK1, DBG_CLK2, DBG_D0-DBG_D6): they keep their names.
 
@@ -33,12 +33,11 @@ V4 is the next main board, and the first with the FPGA. It is V3 with the three 
 | **Reuse** | U11's TQFP-44 ATF1504 footprint becomes IOCTRL, rewired (Section 4.6); J11 with R56/R57 stays as its JTAG header |
 | **Add: FPGA module** | J32, the Alchitry Br Wide V2 with the Au V2 under it (Section 3) |
 | **Add: translators** | U_IN1-U_IN6, U_CLK, U_DATA, U_CPU (3V3_FPGA); U_DRAM1-U_DRAM3 (board 3V3); U_MEM1, U_MEM2 (+5V) (Section 4) |
-| **Add: other** | U_FPUCS (the 68882's select); U74, a header for the FPGA's nine spare pins; the VDRAM jumper; D15, the reset diode (Section 4.6); pull-up and series-resistor networks, among them RN7-RN9 on the DRAM address lines (Sections 4 and 5). The supply protection on +5V and 3V3: U80, U81, Q1, Q2, J33, J34 and their passives (Section 12). If the layout has room: U71-U73 and RN10-RN12, a second set of DRAM address muxes (Section 5). |
+| **Add: other** | U_FPUCS (the 68882's select); U74, a header for the FPGA's nine spare pins; the VDRAM jumper; D15, the reset diode (Section 4.6); pull-up and series-resistor networks, among them RN7-RN9 on the DRAM address lines (Sections 4 and 5). The optional second set of DRAM address muxes (U71-U73, RN10-RN12) isn't on the ordered board (Section 5). |
 | **Change** | U26-U28 and U29-U32 (3.3 V DRAM parts), U53 (outward-only '541), and the glue-logic swaps (Section 7) |
 | **Rewire** | the nets in Section 6 |
 
-**Reference designators.** The new parts' names (U_IN1 ... U_FPUCS, RN1-RN6) are the ones the FPGA design files use. Use them as RefDes, or number the parts and note the mapping here. U71-U74, J32 and D15 follow V3's highest numbers, and RN7-RN12 follow RN1-RN6 (V3 has no RN parts); they're suggestions too. U71-U73 and RN10-RN12 are the optional second set of address muxes. The supply protection's U80, U81, Q1, Q2, R164-R183, C116-C126, J33 and J34 are free in V4j (Section 12).
-
+**Reference designators.** The new parts' names (U_IN1 ... U_FPUCS, RN1-RN6) are the ones the FPGA design files use. Use them as RefDes, or number the parts and note the mapping here. U71-U74, J32 and D15 follow V3's highest numbers, and RN7-RN12 follow RN1-RN6 (V3 has no RN parts); they're suggestions too. U71-U73 and RN10-RN12 are the optional second set of address muxes, which the ordered board doesn't have.
 ## 2 Parts to delete
 
 | Ref | Part | Its job on V4 |
@@ -99,8 +98,8 @@ Each '541 channel n has its input on pin n + 1 and its output on pin 19 - n, wit
 
 **Supplies.**
 * **3V3_FPGA,** from Br pin 113: U_IN1-U_IN6, U_CLK, U_DATA, U_CPU and RN1-RN5. They are then off whenever the FPGA is, so they can't back-drive it.
-* **Board 3V3,** the ATX +3.3 V through U81 and Q2 (Section 12): U_DRAM1-U_DRAM3 and the DRAM parts of Section 5.
-* **+5V,** the ATX +5 V through U80 and Q1 (Section 12): U_MEM1, U_MEM2, U_FPUCS, IOCTRL.
+* **Board 3V3,** the ATX +3.3 V: U_DRAM1-U_DRAM3 and the DRAM parts of Section 5.
+* **+5V:** U_MEM1, U_MEM2, U_FPUCS, IOCTRL.
 
 ### 4.1 Into the FPGA: U_IN1-U_IN6, U_CLK
 
@@ -442,14 +441,14 @@ Everything that drives a SIMM pin runs from the board's 3V3, the ATX +3.3 V, so 
 |---|---|---|
 | **VDRAM** (new) | U18-U21 pins 10, 30 and 59 (on VCC in V3) | Fed through a 3-pin header and shunt, next to the sockets, from 3V3 or VCC. Build it with the shunt on 3V3. All four sockets hold the same kind of SIMM: the data lines are shared, so a 5 V SIMM's read data would put 5 V on a 3.3 V SIMM's pins. A 5 V SIMM on 3.3 V just doesn't work; a 3.3 V SIMM on 5 V is overstressed. |
 | VDRAM capacitors | by the sockets | 100 uF bulk, plus 10 uF by each pair of sockets: a CBR refresh fires every rank at once, several amps for about 100 ns. V4j also puts two 0.1 uF at each socket's VCC pins. |
-| **3V3,** the ATX +3.3 V (U64 pins 1, 2, 12 and 13, through U81 and Q2: Section 12) | a pour to the DRAM area | On V3 it only reaches header J31. It now supplies the address muxes, U29-U32, U_DRAM1-U_DRAM3 and the VDRAM header. Four 3.3 V SIMMs draw well under 1 A on average. |
+| **3V3,** the ATX +3.3 V (U64 pins 1, 2, 12 and 13) | a pour to the DRAM area | On V3 it only reaches header J31. It now supplies the address muxes, U29-U32, U_DRAM1-U_DRAM3 and the VDRAM header. Four 3.3 V SIMMs draw well under 1 A on average. |
 | **3V3 decoupling** | at U26-U32, U_DRAM1-U_DRAM3, and U71-U73 if fitted | 0.1 uF at each part, on 3V3. The capacitors beside U26-U32 are on VCC in V3: move them to 3V3, or those parts have no local bypass. The netlist doesn't say which capacitors they are (Section 2), so pick them out by where they sit on the PCB. U_DRAM1-U_DRAM3 (and U71-U73) are new and get new ones. |
 
-**Address muxes: 74LVC257As, SOIC-16, on 3V3. One set, and a second if the layout has room**
+**Address muxes: 74LVC257As, SOIC-16, on 3V3. One set on the ordered board**
 
 U26-U28 drive all four sockets, as V3's '157s do. Each output has 22 ohm in series: one x4 array per mux, right at its outputs (RN7-RN9). The CY74FCT2257 chosen earlier had its 25 ohm inside; the LVC257A doesn't, and a single SIMM on the lines is a light load that would ring.
 
-**One set first (Jeff, 25 Nov 2026).** Board space is tight around the muxes and the data buffers, so V4 starts with one set and gets the second if the layout has room.
+**One set first (Jeff, 25 Nov 2026).** Board space is tight around the muxes and the data buffers, so V4 starts with one set and gets the second if the layout has room. The layout had no room: the ordered board (V4Final) has one set.
 * **What one set gives up:** each address line carries about 382 pF. At the LVC257A's guaranteed 24 mA a bit then takes 51-54 ns to settle, about as long as V3's AHC157s (51). Against the 4-clock DRAM access (one wait state), that misses the worst-case figures by about 12 ns on the column (tASC and tAA, before CAS) and about 8 ns on the row (tASR: the CPU's new address before RAS). Real parts are much quicker than those figures, the LVC257A more so than the AHC157, so like V3 it should work, but not by the data sheets.
 * **If the board needs more margin:** the second set, or a second DRAM wait state in the FPGA. That is a 5-clock access that gives both the row and the column more time, one clock (62.5 ns at 16 MHz) more per access (FPGA doc section 16).
 * **The second set:** U71-U73, three more 74LVC257As, with RN10-RN12. It takes sockets 3-4 (U20, U21), so each set drives two sockets (198 pF) and settles in 31 ns, which meets the worst case with one wait state. It needs nothing new from the FPGA: DRAM_MUX (U_DRAM2 ch6), the CPU address lines and J3's centre reach both sets, and WE is already split by socket pair. Sockets 3-4 then move from DRAM_A0-A11 to DRAM2_A0-A11 (new).
@@ -479,7 +478,7 @@ Both sets have the same pinout as V3's '157s, and the same SOIC-16 pattern: pin 
 **Data buffers U29-U32: 74LVC245A on 3V3** (pin-compatible; the CPU stays on the B side)
 * Pin 1 (DIR): CPU_RW, instead of nDRAM_DATA_EN. The net nDRAM_DATA_EN goes.
 * Pin 19 (/OE): nDRAM_BUF_OE (from U_DRAM2 ch8), instead of GND.
-* The A side (pins 2-9) reaches the SIMMs' DRAM_D0-D31, through 22 ohm arrays if the layout has room. They're optional (Jeff, 27 Nov 2026). If they're fitted, the nets between the 245s and the arrays need new names, for example DRAM_DB0-DB31.
+* The A side (pins 2-9) reaches the SIMMs' DRAM_D0-D31, through 22 ohm arrays if the layout has room. They're optional (Jeff, 27 Nov 2026), and the ordered board has none. If they're fitted, the nets between the 245s and the arrays need new names, for example DRAM_DB0-DB31.
   * **Timing doesn't need them.** Write data is settled at the SIMM about 25 ns before CAS either way (FPGA doc section 16, tDS), and on reads they sit at the receiving end.
   * **They're overshoot margin for 3.3 V SIMMs.** LVC edges are stiff, and a 3.3 V SIMM's DQ pins allow only -1.3 V and VCC + 1.3 V for up to 15 ns. A rough model puts the ringing at about 1-2 V with one SIMM and no arrays, about 1 V with four SIMMs, and about 0.5 V with the arrays. 5 V SIMMs are inside their limits either way: a 3.3 V edge stays near their supply, and the KM44C16104B allows -2 V for up to 20 ns.
   * **Without them:** put U29-U32 as close to the sockets as they'll go, with the data lines over solid ground and clear of RAS, CAS and WE. On the first board, fit one 3.3 V SIMM in the far socket and scope a data line there during writes (FPGA doc section 15, item 10). If it goes above 4.6 V or below -1.3 V, run 5 V SIMMs.
@@ -500,11 +499,7 @@ Both sets have the same pinout as V3's '157s, and the same SOIC-16 pattern: pin 
 | CPU_RW | Adds U_IN4 ch8, IOCTRL pin 38, U_DATA DIR, U29-U32 DIR, U3 pin 31 and a 10K pull-up to +5V |
 | CPU_CLK | Adds U_CLK and IOCTRL pin 37 |
 | nSYS_RESET | Driven by IOCTRL pin 28; adds U_IN5 ch3 and D15's anode |
-| PWR_RESET_SINK | Loses U58 pin 89; adds IOCTRL pin 39 and D15's cathode. U65 pin 10 and J25 stay. |
-| +5V (net 5V) | Starts at Q1's source (Section 12). U64's +5V pins (4, 6, 21, 22, 23) move to 5V_PSU (new); every load stays on +5V. |
-| 3V3 (net 3V3_ATX) | Starts at Q2's source (Section 12). U64's +3.3V pins (1, 2, 12, 13) move to 3V3_PSU (new); every load stays on 3V3. |
-| PWROK_ATX | U64 pin 8 moves to PWROK_PSU (new), which R183 (2.2K) joins to PWROK_ATX. Adds U80 pin 10 and U81 pin 10, the power-good outputs. U65 pin 6 stays. |
-| 68030 /CBREQ (PGA K1) | New net nCPU_CBREQ, to U_IN5 ch2 (unconnected on V3) |
+| PWR_RESET_SINK | Loses U58 pin 89; adds IOCTRL pin 39 and D15's cathode. U65 pin 10 and J25 stay. || 68030 /CBREQ (PGA K1) | New net nCPU_CBREQ, to U_IN5 ch2 (unconnected on V3) |
 | Net_10 (68030 /CBACK, R70) | Driven by U_CPU ch7; name it nCPU_CBACK |
 | nCPU_RMC | Deleted (only BUSCTRL took it); U2 pin B1 stays open |
 | nCPU_HALT | No FPGA connection: R8 (R2 on V3) keeps it high, and U1 still drives the HALT LED from it |
@@ -522,6 +517,7 @@ Both sets have the same pinout as V3's '157s, and the same SOIC-16 pattern: pin 
 | nEXP_CACHE_CTRL | Unused: slot pin A28 is left unconnected (V4i), and its pull-up is gone (V4j, which reuses the name R12 for an address array). |
 | EXP_BC_CPLD1/2, EXP_DM_CPLD1/2, EXP_INT_CPLD2 | No driver: slot pins B26, B30, A31, B31 and B29 are unused. They still reach the logic headers' clock pins (U69, U23, U24); keep them as spare slot lines or delete them. An analyzer clock from the FPGA comes from U74's CLK1 and CLK2 instead (Section 4.8). |
 | CPU_D16-D23 | Lose the PTC only |
+| CPU_D16-D31 at the IDE data buffers | **Byte lanes swapped (Jeff, 29 Nov 2026).** DD0-DD7 now reach CPU_D24-D31 through U38's (IDE1) and U41's (IDE2) B pins, and DD8-DD15 reach CPU_D16-D23 through U37's and U40's. The bit order is kept: B1 is on D24 or D16, through B8 on D31 or D23. The A sides, J4, J6 and the DD7 pull-downs (R68, R67) are unchanged. Sector data now arrives in a PC's byte order, and the 8-bit registers are on the even byte, so the BIOS must change (Section 10). |
 | Inter-CPLD, JTAG-chain and test nets | Deleted (EXTRA_*, nDEV8/16/32BITCS, nDEV_WAIT, nINT_ACK_CYCLES, nINTCTRL_CS, nPTC_CS, RESET_CONTROL_IN, CPU_CLK_DIV16, JTAG_*, *TESTP*) |
 
 **Logic-analyzer headers.** Keep U4, U5, U23, U24, U25, U69 and U70: their CPU and expansion nets stay. U74, on the FPGA's spare pins, is a new one (Section 4.8). Re-point the pins whose nets go:
@@ -573,7 +569,7 @@ Keep the two spare 10K pull-ups R44/R45 on header J23. They made the CS0 rework 
 | U37, U38, U40, U41 (IDE data) | SN74AHCT245 | unchanged | TTL input thresholds (changes.md P7); already fitted |
 | U54-U57 (expansion data) | SN74AHC245 | **SN74AHCT245** | cards are then free to use TTL-level outputs |
 | U35 (RTC data) | SN74AHC245 | **SN74AHCT245** | the DS12887 and the 68030 both promise only 2.4 V for a high |
-| U26-U28 (DRAM address muxes) | SN74AHC157D | **74LVC257A, SOIC-16 (same pattern), on 3V3; every output through 22 ohm (RN7-RN9). A second set (U71-U73, RN10-RN12) if the layout has room.** | Section 5 |
+| U26-U28 (DRAM address muxes) | SN74AHC157D | **74LVC257A, SOIC-16 (same pattern), on 3V3; every output through 22 ohm (RN7-RN9). No second set on the ordered board.** | Section 5 |
 | U29-U32 (DRAM data) | 74HCT245D | **74LVC245A on 3V3** | Section 5. The HCT245 takes 28 ns through, 58 to turn on and 50 to turn off at worst case (TI SCLS020); the LVC245A 6.3, 8.5 and 7.5. |
 | U49-U52 (expansion address A0-A31) | 74AHC244D | **74AHCT541** | TTL thresholds (below). The flow-through pinout routes the bus straight across: A1-A8 on pins 2-9, Y1-Y8 on pins 18-11. Both enables (pins 1 and 19) to GND, as now. Any channel order works, as long as each signal's input and output share a channel: V4j reorders the bits within each package to suit the layout, and U53's signals too. |
 | U53 (expansion control out) | 74AHC244D, mixing directions with U68 | **74AHCT541, outward only:** ch1 CPU_RW to EXP_RW, ch2 nCPU_AS to nEXP_CPU_AS, ch3 nSYS_RESET to nEXP_SYS_RESET, ch4 CPU_SIZ0 to nEXP_CPU_SIZ0, ch5 CPU_SIZ1 to nEXP_CPU_SIZ1; ch6-ch8 inputs to GND | Of the inward lines only three remain, and they go straight to U_IN6, an LVC part with 5 V-tolerant TTL inputs. So U68 goes (Section 2). |
@@ -625,18 +621,20 @@ Address, data, R/W, SIZ, the clock, reset, power and grounds stay as they are (F
 * Sheet 2: the "common cathode" note is wrong; the displays' common pins go to +5V.
 * **IOCTRL's spare pins** 22 and 31: a 2-pin probe header, IOCTLPROBE (the main board's J14 on V4f, not the Br's J14).
 * **J25:** silkscreen "HOLD RESET". Fit it to program IOCTRL, and on a new board before its first power-up (Section 4.6).
-* **U74:** silkscreen "FPGA 3.3V ONLY", and the pod names CLK1, CLK2, D0-D6 and GND by its pins.
-* **J33 and J34** (Section 12): J33 "5V LIMIT: FIT 3.75A / OPEN 7.5A"; J34 "IMON 5V 0.27V/A", "IMON 3V3 0.67V/A" and "GND" by its pins.
-* **Placement:** the input translators at the Br's headers, over solid ground, under the Br if you like; U_DRAM1-U_DRAM3 and the address muxes by the SIMM sockets, with their arrays right at the muxes' outputs (and room for the second set if you can find it); U29-U32 as close to the sockets as they'll go (Section 5); IOCTRL near the IDE buffers and the RTC; U_FPUCS next to the 68882; U_IN6 by the control headers; U74 just outside the Br's outline; the supply protection (U80, U81, Q1, Q2, R164, R174) beside U64, with Kelvin traces from the sense resistors (Section 12).
+* **U74:** silkscreen "FPGA 3.3V ONLY", and the pod names CLK1, CLK2, D0-D6 and GND by its pins.* **Placement:** the input translators at the Br's headers, over solid ground, under the Br if you like; U_DRAM1-U_DRAM3 and the address muxes by the SIMM sockets, with their arrays right at the muxes' outputs (and room for the second set if you can find it); U29-U32 as close to the sockets as they'll go (Section 5); IOCTRL near the IDE buffers and the RTC; U_FPUCS next to the 68882; U_IN6 by the control headers; U74 just outside the Br's outline.
 
 ## 10 Programmable parts
 
 * **FPGA:** the HDL is `fpga/hdl` (roscoe_top.v, busctrl.v, dramctrl.v, intctrl.v), with the pins in `fpga/roscoe_busctrl_au.xdc` and the I/O timing in `fpga/roscoe_timing.xdc`.
   * `fpga/hdl/check-hdl.ps1` simulates it and builds it against both files, but doesn't write a bitstream yet.
   * Still to write: the SRAM's synchronous cycles and bursts, and the new PTC (FPGA doc section 15, item 2).
-  * `roscoe_timing.xdc` still models two address-mux sets (`socks_addr` = 2). Set for one set, its worst-case column and row checks fail (Section 5), and Vivado then pads RAS's route trying to meet the row's hold check, so leave it at 2 until the layout settles. If the board keeps one set and needs the margin, the fix is a second wait state in `dramctrl.v`, with the timing file changed to match.
+  * `roscoe_timing.xdc` still models two address-mux sets (`socks_addr` = 2). Set for one set, its worst-case column and row checks fail (Section 5), and Vivado then pads RAS's route trying to meet the row's hold check, so it was left at 2 until the layout settled. It has now settled on one set (V4Final), so there's a choice to make, and discuss before the HDL changes. Either keep one wait state, which like V3 should work but misses the data sheets' worst case, and test it on the boards. Or add the second wait state in `dramctrl.v` and set the timing file for one set.
 * **IOCTRL:** `fpga/ioctrl/IOCTRL_REV1.PLD`, checked by `fpga/ioctrl/check-ioctrl.ps1`, which also writes the JED. Program it through J11, with J25 fitted (Section 4.6).
-* **U65, the ATtiny24A power controller:** `firmware/PowerControlModule/main.c`, as on V3. The supply protection needs no change to it (Section 12). Before programming V4's, fix or check `PWR_OK()` at main.c line 150. It tests `1 << PWR_OK_PIN` (the PINA register) instead of `1 << PWR_OK_BIT`, so as written it reads false whenever PWR_OK is high ([PowerSupply.md](PowerSupply.md) Section 11).
+* **U65, the ATtiny24A power controller:** `firmware/PowerControlModule/main.c`, as on V3. Before programming V4's, fix or check `PWR_OK()` at main.c line 150. It tests `1 << PWR_OK_PIN` (the PINA register) instead of `1 << PWR_OK_BIT`, so as written it reads false whenever PWR_OK is high ([PowerSupply.md](PowerSupply.md) Section 11).
+* **The BIOS, for the swapped IDE byte lanes (Section 6).** A V3 BIOS reads the wrong byte lane on V4, so it won't find the drives until this changes.
+  * Sector and IDENTIFY data now arrive in a PC's byte order, so the per-word swap goes. TheoryOfOperations 12.3 describes V3's order.
+  * The 8-bit task-file registers are now on D31-D24, the even byte. The IDE window (0x4000_0000-0x4000_03FF) is a 16-bit port in `busctrl.v`, so read and write each register at its even byte address, where V3 used the odd one. DA0-DA2 are CPU_A5-A7, so the registers sit 0x20 apart.
+  * The fast Data-register window (+0x800) changes only in its byte order.
 * **If an FPGA pin moves during layout:** change the workbook, run `fpga/gen-xdc.ps1` and `fpga/gen-pinlist.ps1`, regenerate the DipTrace files, then rerun `fpga/check-xdc.ps1` and `fpga/hdl/check-hdl.ps1` for timing.
   * Within a group most signals can swap freely.
   * But the half-clock outputs (nDSACK0/1, nDSACK_OE, DEV_CODE0-3, nDEV_EN, nCIIN, nSTERM, nCBACK) and AS must stay together in bank 35, and SRAM_BA2/3 and the card selects with them (FPGA doc section 7).
@@ -662,43 +660,10 @@ Address, data, R/W, SIZ, the clock, reset, power and grounds stay as they are (F
    * a 3D check in DipTrace, with the model's holes on the pads (Section 3).
 9. **Clock:** Y1 at 16 MHz, and U_CLK's 33 ohm and the quiet zone around Br pin 22, with the traces from pins 7-9 to U74 leaving J7 on the far side from it.
 10. **DRAM address muxes:** with one set, DRAM_A0-A11 reach all four sockets; with two, sockets 3-4 are on DRAM2_A0-A11 from U71-U73. Either way every mux output goes through its 22 ohm array.
-11. **Supply protection (Section 12):**
-    * U64's +5V pins reach only 5V_PSU, and its +3.3V pins only 3V3_PSU. Everything else on +5V and 3V3 is on the source side of Q1 and Q2.
-    * PWROK_PSU is just U64 pin 8 and R183. PWROK_ATX holds U65 pin 6, R183 and both PG pins (U80 and U81 pin 10).
-    * R164 and R174 have Kelvin traces to SENSE+ and SENSE−.
 
-## 12 Supply protection (new, 29 Nov 2026)
+## 12 For a later board
 
-The ATX supply only catches hard shorts, and overvoltage somewhere up to 7.0 V on +5 V and 4.3 V on +3.3 V. A fault between the board's normal draw and the supply's 20-30 A limit can run for as long as the board is on: a reversed chip, a bus fight, a bad card or a solder bridge. V4 adds a hot-swap controller and a MOSFET on each rail, right at U64. This section is the summary. [PowerSupply.md](PowerSupply.md) has the whole design: its drawing, parts list, set-point equations, behaviour and layout notes.
-
-| | +5V | 3V3 |
-|---|---|---|
-| Controller | U80, LTC4218CGN#PBF (SSOP-16, no exposed pad) | U81, the same |
-| MOSFET | Q1, TI CSD18536KCS (TO-220: gate 1, drain 2 and tab, source 3) | Q2, the same |
-| Sense resistor | R164, 2 milliohm, 2512, 1 W | R174, 5 milliohm |
-| Current limit, latch-off after 1.2 ms | 7.5 A; 3.75 A with J33 fitted | 3.0 A |
-| Turns on above (UV) | 4.50 V | 3.00 V |
-| Turns off above (OV) | 5.79 V | 3.82 V |
-| Power-good above | 4.51 V | 2.99 V |
-| Current monitor on J34 | pin 1, 0.267 V per amp | pin 2, 0.667 V per amp |
-
-* **Nets:**
-  * U64's +5V pins (4, 6, 21, 22, 23) move to 5V_PSU (new), and its +3.3V pins (1, 2, 12, 13) to 3V3_PSU (new).
-  * +5V and 3V3 now start at Q1's and Q2's sources, and every load stays on them (Section 6).
-  * 5VALWAYSON, 3V3_FPGA and VDRAM are unchanged.
-* **Check U64's symbol** doesn't tie its pins to +5V by itself, as the SIMM symbol did. The netlist must show U64's +5V pins on 5V_PSU and nowhere else.
-* **Power-good:**
-  * Both PG pins (open-drain) go on PWROK_ATX at U65 pin 6. U64 pin 8 becomes PWROK_PSU (new) and joins PWROK_ATX through R183 (2.2K).
-  * Not U65 pin 11: the firmware drives that pin as its power LED.
-  * U65 then sees PWR_OK only when the supply and both rails are good. If PWR_OK drops while the board is running, U65 asserts reset and turns PS_ON off. So a trip turns the whole supply off, and the next power-up clears the latch.
-  * The firmware needs no change (Section 10).
-* **J33:** fitted, it halves the +5V limit to 3.75 A. Fit it, with J25, for a new board's first power-up, and take it off once the current monitor shows the real draw.
-* **Parts:** U80, U81, Q1, Q2, R164-R183, C116-C126, J33 and J34, all free in V4j. PowerSupply.md Section 4 has every pin, and Section 5 every value.
-* **Layout** (PowerSupply.md Section 10):
-  * the parts beside U64;
-  * Kelvin traces from the sense resistors' pads to SENSE+ and SENSE−;
-  * pours for the 7.5 A path;
-  * the TO-220 tabs (the drains) kept clear of other copper.
+**Supply protection.** Version 1.11 added an LTC4218 hot-swap controller and a MOSFET on each ATX rail, with their power-good outputs on PWR_OK. Jeff will try the circuit on its own first, so V4 went without it. [PowerSupply.md](PowerSupply.md) keeps the design, worked out against V4j.
 
 ## Revision history
 
@@ -718,3 +683,6 @@ Bump the version with every change to this document, and add a row.
 | 1.9 | 28 Nov 2026 | **Matched to the V4i schematic.** Slot pins A22, B22 and B23 (nEXP_INT5D, 4C, 2B) and A28 (nEXP_CACHE_CTRL) are left unconnected on every slot. The optional pull-ups on A22, B22 and B23 go, and so does R12 (Sections 6 and 8). **Array commons (Section 4.7):** a note on where a bussed array's common comes out. V4h's Yageo L-type arrays shorted FPGA outputs together; V4i uses the T-type. |
 | 1.10 | 29 Nov 2026 | **Matched to the V4j schematic.** The DRAM address arrays are Yageo YC324 with the pin order reversed; either order works (Section 5). The expansion address buffers' channel order is free (7.2). Two 0.1 uF at each SIMM socket (Section 5). nEXP_CACHE_CTRL's pull-up is gone, and V4j reuses the name R12 (Section 6). |
 | 1.11 | 29 Nov 2026 | **Supply protection (new Section 12; Jeff).** An LTC4218 hot-swap controller and a TO-220 MOSFET on each of +5V and 3V3, at U64, with both power-good outputs on PWROK_ATX. The full design is in the new [PowerSupply.md](PowerSupply.md). Sections 1, 4, 5, 6, 9, 10 and 11 follow, with a new checklist item 11. |
+| 1.12 | 29 Nov 2026 | **The board is ordered, without the supply protection (Jeff will try it first).** V4 went to fabrication from RoscoeMainboardV4Final and RoscoeV4PCBFinal, Gerbers in `schematic/RoscoeV4PCBFinal_gerber.zip` (introduction). 1.11's edits to Sections 1, 4, 5, 6, 9 and 11 are undone, and Section 12 now just says the protection isn't on V4; [PowerSupply.md](PowerSupply.md) keeps it. Section 10 keeps the note on U65's firmware. |
+| 1.13 | 29 Nov 2026 | **Matched to V4Final, the schematic the board was ordered from.** Its signals are V4j's. It drops eight 0.1 uF, among them C26 (3V3_ATX) and C112 (+3V3_FPGA); see PCBtodo 3. The board has one set of address muxes and none of the optional parts: no second mux set, no DRAM data arrays, no IDE DA0-DA2 resistors, and only the four required IOCTRL pull-ups. Sections 1, 5 and 7.2 say so. **Section 10:** with one set settled, the DRAM timing is a choice to make: keep one wait state and test, or add a second. **Section 12** is now "For a later board", and adds the IDE byte order. |
+| 1.14 | 29 Nov 2026 | **IDE byte lanes swapped on V4 (Jeff).** V4Final, re-exported at 7:30 PM, puts DD0-DD7 on CPU_D24-D31 and DD8-DD15 on CPU_D16-D23 (Section 6). The BIOS must change to match (Section 10), and the item leaves Section 12. The board was rerouted and its Gerbers rebuilt (introduction); every pad is where it was. |

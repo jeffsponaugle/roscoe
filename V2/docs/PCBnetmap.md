@@ -1,6 +1,6 @@
-# Roscoe V4j: net map
+# Roscoe V4Final: net map
 
-**Generated 29 Nov 2026 from `schematic/RoscoeMainboardV4j.net`** (exported 11:26 AM). Every signal net, by sheet: what drives it, what reads it, its pull-up or pull-down, any series resistor, and the sweep's verdict. A net that runs through a series resistor (33 ohm into the FPGA, 15 ohm on RAS/CAS, 22 ohm on the address arrays, clocks and IDE strobes, and the IDE LEDs' 470 ohm) is one row, with both names. Power and ground nets are left out. What's still to do is in [PCBtodo.md](PCBtodo.md).
+**Generated 29 Nov 2026 from `schematic/RoscoeMainboardV4Final.net`** (exported 7:30 PM), the schematic the V4 board was ordered from. Its signals are V4j's, except that the IDE data buffers' CPU sides are swapped (CPU_D16-D31, NextPCB 6), and it drops eight 0.1 uF. Every signal net, by sheet: what drives it, what reads it, its pull-up or pull-down, any series resistor, and the sweep's verdict. A net that runs through a series resistor (33 ohm into the FPGA, 15 ohm on RAS/CAS, 22 ohm on the address arrays, clocks and IDE strobes, and the IDE LEDs' 470 ohm) is one row, with both names. Power and ground nets are left out. What's still to do is in [PCBtodo.md](PCBtodo.md).
 
 **How it was checked.**
 * **Directions:** every pin has one, from the part's data sheet or its logic family: the 68030, 68882, DS12887, ST16C2550, SST39SF040, the SRAM riser, the SIMMs, IOCTRL (from its PLD), the Br (from `fpga/BrWide_pinlist.csv`), and the off-board side of the IDE, slot and ATX connectors.
@@ -12,9 +12,9 @@
 
 **Table columns:** *Driven by* holds outputs, three-state and open-drain pins, and the off-board side of connectors (a card, a drive). *Read by* holds inputs. Bidirectional pins (data buses) appear in both.
 
-## NextPCB names on the V4j schematic
+## NextPCB names on the V4Final schematic
 
-| NextPCB | V4j schematic | Notes |
+| NextPCB | V4Final schematic | Notes |
 |---|---|---|
 | Rails +5V (VCC), 3V3, 3V3_FPGA, VDRAM | 5V, 3V3_ATX, +3V3_FPGA, DRAMPOWER | net names; the +5V symbol makes a net called 5V |
 | J32, the Br Wide | J13 |  |
@@ -144,24 +144,24 @@
 | CPU_D13 | U2 D13, U22 D13, U30 B5, U55 A3, U6 D13 | U2 D13, U22 D13, U30 B5, U55 A3, U6 D13 |  | ok |
 | CPU_D14 | U2 D14, U22 D14, U30 B6, U55 A2, U6 D14 | U2 D14, U22 D14, U30 B6, U55 A2, U6 D14 |  | ok |
 | CPU_D15 | U2 D15, U22 D15, U30 B7, U55 A1, U6 D15 | U2 D15, U22 D15, U30 B7, U55 A1, U6 D15 |  | ok |
-| CPU_D16 | U2 D16, U22 D16, U31 B0, U38 B1, U41 B1, U56 A8, U6 D16 | U2 D16, U22 D16, U31 B0, U38 B1, U41 B1, U56 A8, U6 D16 |  | ok |
-| CPU_D17 | U2 D17, U22 D17, U31 B1, U38 B2, U41 B2, U56 A7, U6 D17 | U2 D17, U22 D17, U31 B1, U38 B2, U41 B2, U56 A7, U6 D17 |  | ok |
-| CPU_D18 | U2 D18, U22 D18, U31 B2, U38 B3, U41 B3, U56 A6, U6 D18 | U2 D18, U22 D18, U31 B2, U38 B3, U41 B3, U56 A6, U6 D18 |  | ok |
-| CPU_D19 | U2 D19, U22 D19, U31 B3, U38 B4, U41 B4, U56 A5, U6 D19 | U2 D19, U22 D19, U31 B3, U38 B4, U41 B4, U56 A5, U6 D19 |  | ok |
+| CPU_D16 | U2 D16, U22 D16, U31 B0, U37 B1, U40 B1, U56 A8, U6 D16 | U2 D16, U22 D16, U31 B0, U37 B1, U40 B1, U56 A8, U6 D16 |  | ok |
+| CPU_D17 | U2 D17, U22 D17, U31 B1, U37 B2, U40 B2, U56 A7, U6 D17 | U2 D17, U22 D17, U31 B1, U37 B2, U40 B2, U56 A7, U6 D17 |  | ok |
+| CPU_D18 | U2 D18, U22 D18, U31 B2, U37 B3, U40 B3, U56 A6, U6 D18 | U2 D18, U22 D18, U31 B2, U37 B3, U40 B3, U56 A6, U6 D18 |  | ok |
+| CPU_D19 | U2 D19, U22 D19, U31 B3, U37 B4, U40 B4, U56 A5, U6 D19 | U2 D19, U22 D19, U31 B3, U37 B4, U40 B4, U56 A5, U6 D19 |  | ok |
 | CPU_D2 | U2 D2, U22 D2, U29 B2, U54 A6, U6 D2 | U2 D2, U22 D2, U29 B2, U54 A6, U6 D2 |  | ok |
-| CPU_D20 | U2 D20, U22 D20, U31 B4, U38 B5, U41 B5, U56 A4, U6 D20 | U2 D20, U22 D20, U31 B4, U38 B5, U41 B5, U56 A4, U6 D20 |  | ok |
-| CPU_D21 | U2 D21, U22 D21, U31 B5, U38 B6, U41 B6, U56 A3, U6 D21 | U2 D21, U22 D21, U31 B5, U38 B6, U41 B6, U56 A3, U6 D21 |  | ok |
-| CPU_D22 | U2 D22, U22 D22, U31 B6, U38 B7, U41 B7, U56 A2, U6 D22 | U2 D22, U22 D22, U31 B6, U38 B7, U41 B7, U56 A2, U6 D22 |  | ok |
-| CPU_D23 | U2 D23, U22 D23, U31 B7, U38 B8, U41 B8, U56 A1, U6 D23 | U2 D23, U22 D23, U31 B7, U38 B8, U41 B8, U56 A1, U6 D23 |  | ok |
-| CPU_D24 | U2 D24, U22 D24, U3 D0, U32 B0, U35 B8, U36 D0, U37 B1, U40 B1, U45 B0, U57 A8, U6 D24 | U10 D0, U2 D24, U22 D24, U3 D0, U32 B0, U35 B8, U36 D0, U37 B1, U40 B1, U45 B0, U57 A8, U6 D24, U7 D0, U9 D0 |  | ok |
-| CPU_D25 | U2 D25, U22 D25, U3 D1, U32 B1, U35 B7, U36 D1, U37 B2, U40 B2, U45 B1, U57 A7, U6 D25 | U10 D1, U2 D25, U22 D25, U3 D1, U32 B1, U35 B7, U36 D1, U37 B2, U40 B2, U45 B1, U57 A7, U6 D25, U7 D1, U9 D1 |  | ok |
-| CPU_D26 | U2 D26, U22 D26, U3 D2, U32 B2, U35 B6, U36 D2, U37 B3, U40 B3, U45 B2, U57 A6, U6 D26 | U10 D2, U2 D26, U22 D26, U3 D2, U32 B2, U35 B6, U36 D2, U37 B3, U40 B3, U45 B2, U57 A6, U6 D26, U7 D2, U9 D2 |  | ok |
-| CPU_D27 | U2 D27, U22 D27, U3 D3, U32 B3, U35 B5, U36 D3, U37 B4, U40 B4, U45 B3, U57 A5, U6 D27 | U10 D3, U2 D27, U22 D27, U3 D3, U32 B3, U35 B5, U36 D3, U37 B4, U40 B4, U45 B3, U57 A5, U6 D27, U7 D3, U9 D3 |  | ok |
-| CPU_D28 | U2 D28, U22 D28, U3 D4, U32 B4, U35 B4, U36 D4, U37 B5, U40 B5, U45 B4, U57 A4, U6 D28 | U10 D4, U2 D28, U22 D28, U3 D4, U32 B4, U35 B4, U36 D4, U37 B5, U40 B5, U45 B4, U57 A4, U6 D28, U7 D4, U9 D4 |  | ok |
-| CPU_D29 | U2 D29, U22 D29, U3 D5, U32 B5, U35 B3, U36 D5, U37 B6, U40 B6, U45 B5, U57 A3, U6 D29 | U10 D5, U2 D29, U22 D29, U3 D5, U32 B5, U35 B3, U36 D5, U37 B6, U40 B6, U45 B5, U57 A3, U6 D29, U7 D5, U9 D5 |  | ok |
+| CPU_D20 | U2 D20, U22 D20, U31 B4, U37 B5, U40 B5, U56 A4, U6 D20 | U2 D20, U22 D20, U31 B4, U37 B5, U40 B5, U56 A4, U6 D20 |  | ok |
+| CPU_D21 | U2 D21, U22 D21, U31 B5, U37 B6, U40 B6, U56 A3, U6 D21 | U2 D21, U22 D21, U31 B5, U37 B6, U40 B6, U56 A3, U6 D21 |  | ok |
+| CPU_D22 | U2 D22, U22 D22, U31 B6, U37 B7, U40 B7, U56 A2, U6 D22 | U2 D22, U22 D22, U31 B6, U37 B7, U40 B7, U56 A2, U6 D22 |  | ok |
+| CPU_D23 | U2 D23, U22 D23, U31 B7, U37 B8, U40 B8, U56 A1, U6 D23 | U2 D23, U22 D23, U31 B7, U37 B8, U40 B8, U56 A1, U6 D23 |  | ok |
+| CPU_D24 | U2 D24, U22 D24, U3 D0, U32 B0, U35 B8, U36 D0, U38 B1, U41 B1, U45 B0, U57 A8, U6 D24 | U10 D0, U2 D24, U22 D24, U3 D0, U32 B0, U35 B8, U36 D0, U38 B1, U41 B1, U45 B0, U57 A8, U6 D24, U7 D0, U9 D0 |  | ok |
+| CPU_D25 | U2 D25, U22 D25, U3 D1, U32 B1, U35 B7, U36 D1, U38 B2, U41 B2, U45 B1, U57 A7, U6 D25 | U10 D1, U2 D25, U22 D25, U3 D1, U32 B1, U35 B7, U36 D1, U38 B2, U41 B2, U45 B1, U57 A7, U6 D25, U7 D1, U9 D1 |  | ok |
+| CPU_D26 | U2 D26, U22 D26, U3 D2, U32 B2, U35 B6, U36 D2, U38 B3, U41 B3, U45 B2, U57 A6, U6 D26 | U10 D2, U2 D26, U22 D26, U3 D2, U32 B2, U35 B6, U36 D2, U38 B3, U41 B3, U45 B2, U57 A6, U6 D26, U7 D2, U9 D2 |  | ok |
+| CPU_D27 | U2 D27, U22 D27, U3 D3, U32 B3, U35 B5, U36 D3, U38 B4, U41 B4, U45 B3, U57 A5, U6 D27 | U10 D3, U2 D27, U22 D27, U3 D3, U32 B3, U35 B5, U36 D3, U38 B4, U41 B4, U45 B3, U57 A5, U6 D27, U7 D3, U9 D3 |  | ok |
+| CPU_D28 | U2 D28, U22 D28, U3 D4, U32 B4, U35 B4, U36 D4, U38 B5, U41 B5, U45 B4, U57 A4, U6 D28 | U10 D4, U2 D28, U22 D28, U3 D4, U32 B4, U35 B4, U36 D4, U38 B5, U41 B5, U45 B4, U57 A4, U6 D28, U7 D4, U9 D4 |  | ok |
+| CPU_D29 | U2 D29, U22 D29, U3 D5, U32 B5, U35 B3, U36 D5, U38 B6, U41 B6, U45 B5, U57 A3, U6 D29 | U10 D5, U2 D29, U22 D29, U3 D5, U32 B5, U35 B3, U36 D5, U38 B6, U41 B6, U45 B5, U57 A3, U6 D29, U7 D5, U9 D5 |  | ok |
 | CPU_D3 | U2 D3, U22 D3, U29 B3, U54 A5, U6 D3 | U2 D3, U22 D3, U29 B3, U54 A5, U6 D3 |  | ok |
-| CPU_D30 | U2 D30, U22 D30, U3 D6, U32 B6, U35 B2, U36 D6, U37 B7, U40 B7, U45 B6, U57 A2, U6 D30 | U10 D6, U2 D30, U22 D30, U3 D6, U32 B6, U35 B2, U36 D6, U37 B7, U40 B7, U45 B6, U57 A2, U6 D30, U7 D6, U9 D6 |  | ok |
-| CPU_D31 | U2 D31, U22 D31, U3 D7, U32 B7, U35 B1, U36 D7, U37 B8, U40 B8, U45 B7, U57 A1, U6 D31 | U10 D7, U2 D31, U22 D31, U3 D7, U32 B7, U35 B1, U36 D7, U37 B8, U40 B8, U45 B7, U57 A1, U6 D31, U7 D7, U9 D7 |  | ok |
+| CPU_D30 | U2 D30, U22 D30, U3 D6, U32 B6, U35 B2, U36 D6, U38 B7, U41 B7, U45 B6, U57 A2, U6 D30 | U10 D6, U2 D30, U22 D30, U3 D6, U32 B6, U35 B2, U36 D6, U38 B7, U41 B7, U45 B6, U57 A2, U6 D30, U7 D6, U9 D6 |  | ok |
+| CPU_D31 | U2 D31, U22 D31, U3 D7, U32 B7, U35 B1, U36 D7, U38 B8, U41 B8, U45 B7, U57 A1, U6 D31 | U10 D7, U2 D31, U22 D31, U3 D7, U32 B7, U35 B1, U36 D7, U38 B8, U41 B8, U45 B7, U57 A1, U6 D31, U7 D7, U9 D7 |  | ok |
 | CPU_D4 | U2 D4, U22 D4, U29 B4, U54 A4, U6 D4 | U2 D4, U22 D4, U29 B4, U54 A4, U6 D4 |  | ok |
 | CPU_D5 | U2 D5, U22 D5, U29 B5, U54 A3, U6 D5 | U2 D5, U22 D5, U29 B5, U54 A3, U6 D5 |  | ok |
 | CPU_D6 | U2 D6, U22 D6, U29 B6, U54 A2, U6 D6 | U2 D6, U22 D6, U29 B6, U54 A2, U6 D6 |  | ok |

@@ -1,6 +1,6 @@
 # Roscoe V4: 5 V and 3.3 V supply protection
 
-**Status: adopted 29 Nov 2026,** in [NextPCB.md](NextPCB.md) v1.11 (Section 12). It isn't in the schematic yet: [PCBtodo.md](PCBtodo.md) Section 1 has the drawing work, and Sections 2 and 4 the parts and layout items. The reference designators below are free in V4j, and none clashes with a name NextPCB suggests; DipTrace may number the parts differently.
+**Status: an experiment first (Jeff, 29 Nov 2026).** The V4 board was ordered on 29 Nov 2026 without it ([NextPCB.md](NextPCB.md) 1.12, Section 12). Jeff will try the circuit on its own before it goes on a board (Section 12). Everything below was worked out against the V4j schematic. The reference designators are free in V4j, and none clashes with a name NextPCB suggests; DipTrace may number the parts differently.
 
 ## 1 What it adds, and why
 
@@ -197,7 +197,21 @@ The OV turn-off is about 1 ms, slower than the TPS25983's. That's fine for a sup
 * **[main.c:722](../firmware/PowerControlModule/main.c#L722):** reset is released as soon as PWR_OK rises. PWROK_TO_RESET's 150 ms only delays the switch to monitoring, though the comment at [main.c:41](../firmware/PowerControlModule/main.c#L41) describes a 150 ms hold. It's harmless on V4, because IOCTRL holds reset until the FPGA's DONE (Section 7).
 * **U65 pin 11 (PA2):** the firmware's power-LED output is unconnected on V4j. Its power-up blink and its fault pattern after a trip aren't visible. Before wiring an LED there, note that `LED_POWER_SET` never drives the pin low: it switches between driven high and input with pull-up.
 
-## 12 Open questions
+## 12 Trying it first
+
+The V4 board takes +5V and 3V3 from U64 straight into its planes, so the circuit can't be added to it. It can be tried without touching either board:
+* **An ATX pass-through adapter:** a small board with a 24-pin socket for the supply's plug, and a 24-pin plug into U64. It carries everything in Sections 3-5.
+  * **Through the protection:** +5V and +3.3V, through U80/Q1 and U81/Q2.
+  * **Straight through:** +12 V, -12 V, +5VSB, PS_ON and GND.
+  * **Pin 8:** through R183, with both PGs on the board side, which is U65 pin 6 on the main board.
+  * **Result:** U65 sees exactly what Section 7 describes. The adapter works on V3 too, which has the same supply connector and U65 wiring.
+* **A bench test** with an electronic load or power resistors, which checks:
+  * the trip current (7.5 A, and 3.75 A with J33);
+  * the 1.2 ms timer and the latch;
+  * the overvoltage cut-off, by raising a bench supply past 5.79 V;
+  * the start-up ramp and IMON's scale.
+
+## 13 Open questions
 
 1. Keep J33, or fit a fixed 7.5 A?
 2. Is 3 A right for 3.3 V? It carries the DRAM-side 74LVC parts, and the SIMMs when J9 is at 3.3 V (well under 1 A on average, NextPCB 5). IMON will show.
@@ -217,3 +231,4 @@ The OV turn-off is about 1 ms, slower than the TPS25983's. That's fine for a sup
 |---|---|---|
 | 1.0 | 29 Nov 2026 | First version: LTC4218 on each rail, PGs into PWR_OK, values for V4j. |
 | 1.1 | 29 Nov 2026 | Adopted (Jeff): in NextPCB v1.11, Section 12, and in PCBtodo Sections 1, 2 and 4. The "adopt it?" question is gone. |
+| 1.2 | 29 Nov 2026 | Not on V4 after all. The board was ordered without it, and Jeff will try it first (NextPCB 1.12), so it's out of PCBtodo again. New Section 12 on trying it; the open questions move to 13. |

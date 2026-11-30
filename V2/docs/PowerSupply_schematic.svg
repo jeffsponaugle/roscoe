@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1140" height="1960" viewBox="0 0 1140 1960">
 <rect x="0" y="0" width="1140" height="1960" fill="#ffffff"/>
-<text x="20.0" y="34.0" font-family="Arial, Helvetica, sans-serif" font-size="20" text-anchor="start" font-weight="bold" fill="#000">Roscoe V4: 5 V and 3.3 V supply protection (LTC4218 hot-swap controllers). NextPCB v1.11, 29 Nov 2026</text>
+<text x="20.0" y="34.0" font-family="Arial, Helvetica, sans-serif" font-size="20" text-anchor="start" font-weight="bold" fill="#000">Roscoe V4: 5 V and 3.3 V supply protection (LTC4218 hot-swap controllers), drawn against V4j, 29 Nov 2026</text>
 <text x="20.0" y="92.0" font-family="Arial, Helvetica, sans-serif" font-size="19" text-anchor="start" font-weight="bold" fill="#000">5 V rail: U80 and Q1, from U64's +5V pins to the board's 5V net</text>
 <rect x="20.0" y="124.0" width="102.0" height="72.0" fill="#f4f4f4" stroke="#000" stroke-width="2"/>
 <text x="71.0" y="146.0" font-family="Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#000">U64 (ATX)</text>

@@ -756,6 +756,8 @@ Register n of the command block sits at the CS0 base plus 0x20 x n; the control 
 
 DD15-DD8 lands on D31-D24, the even address. A 16-bit read therefore returns the ATA word with its high byte at the even address. Word-valued IDENTIFY fields read correctly as 16-bit numbers, and IDENTIFY strings (stored high byte first) read in the right order. Raw sector data, however, comes out byte-swapped relative to how a PC stores it, so swap each word when exchanging disks with PCs (FAT, MBR and so on).
 
+V4 swaps the lanes ([NextPCB.md](NextPCB.md) Sections 6 and 10). DD7-DD0 land on D31-D24 there, so sector data arrives in a PC's byte order and the 8-bit registers move to the even byte.
+
 ### 12.4 What ATA PIO timing requires
 
 These are the standard ATA PIO limits (ATA/ATAPI-4 and later), in ns:
