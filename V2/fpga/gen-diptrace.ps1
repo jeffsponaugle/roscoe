@@ -33,6 +33,13 @@
     origin at pattern (-22.5, +27.5), and Z lifts the Br's underside -Stack mm above Roscoe plus the 0.08 mm of
     solder mask under the model's z = 0.
   Either way -Stack is the height of the Br's lower face above Roscoe: 8.5 mm sockets + 2.5 mm header spacers = 11.
+
+  -PartName, -LibName and -Board name the pattern, its library and the board in the library's hint. The defaults
+  make V4's Roscoe_BrWide.libxml. The backplane CPU card's part (docs/CPUCard.md) uses the same footprint with its
+  own pin list and names:
+      powershell -ExecutionPolicy Bypass -File fpga\gen-diptrace.ps1 -PinList fpga\CPUCard_pinlist.csv
+          -Out fpga\CPUCard_BrWide.libxml -PartName CPUCard_BrWide_V2 -LibName 'Roscoe CPU Card Br Wide'
+          -Board 'the Roscoe CPU card'
 #>
 param(
   [string]$PinList = (Join-Path $PSScriptRoot 'BrWide_pinlist.csv'),
@@ -42,7 +49,10 @@ param(
   [string]$Model3D = (Join-Path $PSScriptRoot 'BrWide.step'),   # '' = no 3D model
   [double]$Stack   = 11.0,                                       # the Br's lower face above Roscoe, mm
   [ValidateSet('Flipped', 'Upright')][string]$Mount = 'Flipped', # Flipped: Br upside-down, Au on top (Jeff, 24 Nov 2026)
-  [ValidateSet(90, 270)][int]$FlipRotateZ = 270                  # 3D Rotate Z for Flipped (90 if DipTrace rotates Z first)
+  [ValidateSet(90, 270)][int]$FlipRotateZ = 270,                # 3D Rotate Z for Flipped (90 if DipTrace rotates Z first)
+  [string]$PartName = 'Roscoe_BrWide_V2',                        # the pattern's name (and its library id's seed)
+  [string]$LibName = 'Roscoe Br Wide',                           # the library's name
+  [string]$Board   = 'Roscoe'                                    # the board, in the library's hint
 )
 $ErrorActionPreference = 'Stop'
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
@@ -59,7 +69,7 @@ function PY([double]$y) { N ($y - $cy) }
 
 # stable library id from the name
 $md5 = [System.Security.Cryptography.MD5]::Create()
-$uid = [BitConverter]::ToUInt32($md5.ComputeHash([Text.Encoding]::UTF8.GetBytes('Roscoe_BrWide_V2')), 0)
+$uid = [BitConverter]::ToUInt32($md5.ComputeHash([Text.Encoding]::UTF8.GetBytes($PartName)), 0)
 
 $ws = New-Object System.Xml.XmlWriterSettings
 $ws.Indent = $true; $ws.IndentChars = '  '; $ws.NewLineChars = "`n"; $ws.Encoding = New-Object System.Text.UTF8Encoding($false)
@@ -69,8 +79,8 @@ function Attr([string]$n, $v) { $w.WriteAttributeString($n, [string]$v) }
 
 $w.WriteStartDocument()
 $w.WriteStartElement('Library')
-Attr 'Type' 'DipTrace-PatternLibrary'; Attr 'Name' 'Roscoe Br Wide'
-Attr 'Hint' $(if ($flip) { 'Alchitry Br Wide V2 socket for Roscoe, Br mounted upside-down (Au on top), pins 1-136' } else { 'Alchitry Br Wide V2 socket for Roscoe (Au underneath), pins 1-136' })
+Attr 'Type' 'DipTrace-PatternLibrary'; Attr 'Name' $LibName
+Attr 'Hint' $(if ($flip) { "Alchitry Br Wide V2 socket for $Board, Br mounted upside-down (Au on top), pins 1-136" } else { "Alchitry Br Wide V2 socket for $Board (Au underneath), pins 1-136" })
 Attr 'Version' '5.3.5.0'; Attr 'UID32' $uid; Attr 'Units' 'mm'
 
 # ---- pad styles
@@ -88,7 +98,7 @@ $w.WriteStartElement('Patterns')
 $w.WriteStartElement('Pattern')
 Attr 'Id' 0; Attr 'RefDes' 'J'; Attr 'Mounting' 'Through'; Attr 'Width' '70'; Attr 'Height' '55'; Attr 'Orientation' '0'
 Attr 'LockTypeChange' 'N'; Attr 'Type' 'Free'; Attr 'Float1' '0'; Attr 'Float2' '0'; Attr 'Float3' '0'; Attr 'Int1' '0'; Attr 'Int2' '0'
-$w.WriteElementString('Name', 'Roscoe_BrWide_V2')
+$w.WriteElementString('Name', $PartName)
 $mountText = if ($flip) { 'Alchitry Br Wide V2 mounted upside-down (silkscreen side down, Au on top), so the hole pattern is mirrored: Bank A and Control on the left, Bank B on the right.' } else { 'Alchitry Br Wide V2 with the Au plugged in underneath.' }
 $w.WriteElementString('Name_Description', "$mountText Roscoe pins 1-136: pin = 14*(J-7)+hole for J7-J14, 112+6*(J-17)+hole for J17-J20. Origin = centre of the mounting-hole rectangle.")
 $w.WriteStartElement('Value'); $w.WriteEndElement()

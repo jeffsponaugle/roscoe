@@ -26,11 +26,22 @@
   DipTrace geometry used here (checked against Roscoe's own DipTrace symbols): a pin's X/Y is its body end, on
   the body edge, and the pin runs Length away from the body. Orientation 0 = a pin on the left side (free end to
   the left), 180 = right side. The XML is Y-up.
+
+  -PartName, -LibName and -Board name the component, its library and the board in the library's hint, and
+  -ClockNet is the pin that gets the clock mark. The defaults make V4's Roscoe_BrWide.elixml. The backplane CPU
+  card's part (docs/CPUCard.md), after gen-diptrace.ps1 has made its pattern:
+      powershell -ExecutionPolicy Bypass -File fpga\gen-diptrace-symbol.ps1 -PinList fpga\CPUCard_pinlist.csv
+          -Pattern fpga\CPUCard_BrWide.libxml -Out fpga\CPUCard_BrWide.elixml -PartName CPUCard_BrWide_V2
+          -LibName 'Roscoe CPU Card Br Wide' -Board 'the Roscoe CPU card' -ClockNet FCLK
 #>
 param(
-  [string]$PinList = (Join-Path $PSScriptRoot 'BrWide_pinlist.csv'),
-  [string]$Pattern = (Join-Path $PSScriptRoot 'Roscoe_BrWide.libxml'),
-  [string]$Out     = (Join-Path $PSScriptRoot 'Roscoe_BrWide.elixml')
+  [string]$PinList  = (Join-Path $PSScriptRoot 'BrWide_pinlist.csv'),
+  [string]$Pattern  = (Join-Path $PSScriptRoot 'Roscoe_BrWide.libxml'),
+  [string]$Out      = (Join-Path $PSScriptRoot 'Roscoe_BrWide.elixml'),
+  [string]$PartName = 'Roscoe_BrWide_V2',   # the component's name (and its library id's seed)
+  [string]$LibName  = 'Roscoe Br Wide',     # the library's name
+  [string]$Board    = 'Roscoe',             # the board, in the library's hint
+  [string]$ClockNet = 'CPU_CLK'             # the pin with the clock mark
 )
 $ErrorActionPreference = 'Stop'
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
@@ -81,7 +92,7 @@ $parts = @(
 )
 
 $md5 = [System.Security.Cryptography.MD5]::Create()
-$uid = [BitConverter]::ToUInt32($md5.ComputeHash([Text.Encoding]::UTF8.GetBytes('Roscoe_BrWide_V2 component')), 0)
+$uid = [BitConverter]::ToUInt32($md5.ComputeHash([Text.Encoding]::UTF8.GetBytes("$PartName component")), 0)
 
 $ws = New-Object System.Xml.XmlWriterSettings
 $ws.Indent = $true; $ws.IndentChars = '  '; $ws.NewLineChars = "`n"; $ws.Encoding = New-Object System.Text.UTF8Encoding($false)
@@ -101,8 +112,8 @@ function Text([int]$id, [double]$x, [double]$y, [string]$text, [double]$size) {
 
 $w.WriteStartDocument()
 $w.WriteStartElement('Library')
-Attr 'Type' 'DipTrace-ComponentLibrary'; Attr 'Name' 'Roscoe Br Wide'
-Attr 'Hint' 'Alchitry Br Wide V2 with the Au V2, for Roscoe: 3-part symbol, pins 1-136, footprint attached (its mounting is in the pattern)'
+Attr 'Type' 'DipTrace-ComponentLibrary'; Attr 'Name' $LibName
+Attr 'Hint' "Alchitry Br Wide V2 with the Au V2, for ${Board}: 3-part symbol, pins 1-136, footprint attached (its mounting is in the pattern)"
 Attr 'Version' '5.3.5.0'; Attr 'UID32' $uid; Attr 'Units' 'mm'
 
 # nested pattern library: the attached footprint, exactly as in Roscoe_BrWide.libxml
@@ -129,7 +140,7 @@ for ($pi = 0; $pi -lt $parts.Count; $pi++) {
   Attr 'Width' (N (2 * $hx)); Attr 'Height' (N (2 * $top)); Attr 'LockTypeChange' 'Y'
   if ($pi -eq 0) {
     $w.WriteStartElement('Pattern'); Attr 'Style' 'PatType0'; $w.WriteEndElement()
-    $w.WriteElementString('Name', 'Roscoe_BrWide_V2')
+    $w.WriteElementString('Name', $PartName)
   }
   $w.WriteElementString('PartName', $pd.Name)
   $w.WriteElementString('Value', '')
@@ -145,7 +156,7 @@ for ($pi = 0; $pi -lt $parts.Count; $pi++) {
         $pin = [int]$r.pin; $name = PinName $r
         $w.WriteStartElement('Pin')
         Attr 'Id' $pinId; Attr 'X' (N $side[1]); Attr 'Y' (N (RowY ($first + [int]$r.hole - 1))); Attr 'Locked' 'N'
-        Attr 'Type' ($(if ($name -eq 'CPU_CLK') { 'Clock' } else { 'Default' })); Attr 'ElectricType' (ErcType $r $name)
+        Attr 'Type' ($(if ($name -eq $ClockNet) { 'Clock' } else { 'Default' })); Attr 'ElectricType' (ErcType $r $name)
         Attr 'Orientation' $side[2]; Attr 'PadId' $padId[$pin]; Attr 'Length' (N $len); Attr 'ShowName' 'Y'
         Attr 'NumXShift' '0'; Attr 'NumYShift' '0'; Attr 'NameXShift' '0'; Attr 'NameYShift' '0'; Attr 'SignalDelay' '0'
         Attr 'NumOrientation' '0'; Attr 'NameOrientation' '0'

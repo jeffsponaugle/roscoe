@@ -1,0 +1,1596 @@
+
+Power Control Module.elf:     file format elf32-avr
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .text         00000082  00000000  00000000  000000f4  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .data         00000000  00800060  00000082  0000018f  2**0
+                  ALLOC
+  2 .comment      0000002f  00000000  00000000  00000814  2**0
+                  CONTENTS, READONLY
+  3 .stack.descriptors.hdr 0000002a  00000000  00000000  00000843  2**0
+                  CONTENTS, READONLY
+  4 .debug_aranges 00000058  00000000  00000000  0000086d  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  5 .debug_info   00000d82  00000000  00000000  000008c5  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  6 .debug_abbrev 00000593  00000000  00000000  00001647  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  7 .debug_line   0000072e  00000000  00000000  00001bda  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  8 .debug_frame  000000e8  00000000  00000000  00002308  2**2
+                  CONTENTS, READONLY, DEBUGGING
+  9 .debug_str    0000017e  00000000  00000000  000023f0  2**0
+                  CONTENTS, READONLY, DEBUGGING
+ 10 .debug_loc    000002f0  00000000  00000000  0000256e  2**0
+                  CONTENTS, READONLY, DEBUGGING
+ 11 .debug_ranges 00000048  00000000  00000000  0000285e  2**0
+                  CONTENTS, READONLY, DEBUGGING
+ 12 .text         00000002  00000716  00000716  0000080a  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 13 .note.gnu.avr.deviceinfo 0000003c  00000000  00000000  000028a8  2**2
+                  CONTENTS, READONLY, DEBUGGING
+ 14 .text.EEPROMBusy 0000000c  0000070a  0000070a  000007fe  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 15 .text.EEPROMWrite 00000018  000006a2  000006a2  00000796  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 16 .text.EEPROMRead 00000010  000006ce  000006ce  000007c2  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 17 .text.TimerReadTicks 0000000e  000006ee  000006ee  000007e2  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 18 .text.AlertSetState 0000005a  00000648  00000648  0000073c  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 19 .text.__vector_9 00000206  000003e6  000003e6  000004da  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 20 .text.__vector_2 0000005c  000005ec  000005ec  000006e0  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 21 .text.main    00000328  000000be  000000be  000001b2  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 22 .bss.sg_u16LEDIndexMax 00000002  00800063  00800063  00000814  2**0
+                  ALLOC
+ 23 .bss.sg_u16LEDIndex 00000002  00800065  00800065  00000814  2**0
+                  ALLOC
+ 24 .bss.sg_pu8LEDStippleBase 00000003  00800060  00800060  00000814  2**0
+                  ALLOC
+ 25 .progmemx.data.sg_sLEDAlertPatterns 00000019  00000082  00000082  00000176  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, PROGMEMX
+ 26 .progmemx.data.sg_u8LEDPowerFault 00000013  0000009b  0000009b  0000018f  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, PROGMEMX
+ 27 .progmemx.data.sg_u8LEDPoweringUp 0000000d  000000ae  000000ae  000001a2  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, PROGMEMX
+ 28 .progmemx.data.sg_u8LEDOn 00000001  000000bb  000000bb  000001af  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, PROGMEMX
+ 29 .progmemx.data.sg_u8LEDOff 00000001  000000bc  000000bc  000001b0  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, PROGMEMX
+ 30 .bss.sg_bPowerFault 00000001  0080006b  0080006b  00000814  2**0
+                  ALLOC
+ 31 .bss.sg_bCoordinatedShutdownMode 00000001  0080006c  0080006c  00000814  2**0
+                  ALLOC
+ 32 .bss.sg_bResetRequest 00000001  0080006d  0080006d  00000814  2**0
+                  ALLOC
+ 33 .bss.sg_bPowerOverrideHeld 00000001  0080006e  0080006e  00000814  2**0
+                  ALLOC
+ 34 .bss.sg_bPowerRequest 00000001  0080006f  0080006f  00000814  2**0
+                  ALLOC
+ 35 .bss.sg_bResetButtonState 00000001  00800070  00800070  00000814  2**0
+                  ALLOC
+ 36 .bss.sg_u8ResetButtonDebounce 00000001  00800071  00800071  00000814  2**0
+                  ALLOC
+ 37 .bss.sg_u16PowerOverrideTimer 00000002  00800067  00800067  00000814  2**0
+                  ALLOC
+ 38 .bss.sg_bPowerButtonState 00000001  00800072  00800072  00000814  2**0
+                  ALLOC
+ 39 .bss.sg_u8PowerButtonDebounce 00000001  00800073  00800073  00000814  2**0
+                  ALLOC
+ 40 .bss.sg_u8PWRRQAssertedTickTime 00000001  00800074  00800074  00000814  2**0
+                  ALLOC
+ 41 .bss.sg_u16TimerTicks 00000002  00800069  00800069  00000814  2**0
+                  ALLOC
+ 42 .bss.sg_eState 00000001  00800075  00800075  00000814  2**0
+                  ALLOC
+ 43 .bss.sg_bPWRRQLastState 00000001  00800076  00800076  00000814  2**0
+                  ALLOC
+ 44 .text.libgcc  00000010  000006de  000006de  000007d2  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 45 .text.libgcc  00000014  000006ba  000006ba  000007ae  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 46 .text.__dummy_fini 00000002  00000718  00000718  0000080c  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 47 .text.__dummy_funcs_on_exit 00000002  0000071a  0000071a  0000080e  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 48 .text.__dummy_simulator_exit 00000002  0000071c  0000071c  00000810  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 49 .text.exit    0000000e  000006fc  000006fc  000007f0  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 50 .text._Exit   00000002  0000071e  0000071e  00000812  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+
+Disassembly of section .text:
+
+00000000 <__vectors>:
+   0:	1a c0       	rjmp	.+52     	; 0x36 <__ctors_end>
+   2:	89 c3       	rjmp	.+1810   	; 0x716 <__bad_interrupt>
+   4:	f3 c2       	rjmp	.+1510   	; 0x5ec <__vector_2>
+   6:	87 c3       	rjmp	.+1806   	; 0x716 <__bad_interrupt>
+   8:	86 c3       	rjmp	.+1804   	; 0x716 <__bad_interrupt>
+   a:	85 c3       	rjmp	.+1802   	; 0x716 <__bad_interrupt>
+   c:	84 c3       	rjmp	.+1800   	; 0x716 <__bad_interrupt>
+   e:	83 c3       	rjmp	.+1798   	; 0x716 <__bad_interrupt>
+  10:	82 c3       	rjmp	.+1796   	; 0x716 <__bad_interrupt>
+  12:	e9 c1       	rjmp	.+978    	; 0x3e6 <__vector_9>
+  14:	80 c3       	rjmp	.+1792   	; 0x716 <__bad_interrupt>
+  16:	7f c3       	rjmp	.+1790   	; 0x716 <__bad_interrupt>
+  18:	7e c3       	rjmp	.+1788   	; 0x716 <__bad_interrupt>
+  1a:	7d c3       	rjmp	.+1786   	; 0x716 <__bad_interrupt>
+  1c:	7c c3       	rjmp	.+1784   	; 0x716 <__bad_interrupt>
+  1e:	7b c3       	rjmp	.+1782   	; 0x716 <__bad_interrupt>
+  20:	7a c3       	rjmp	.+1780   	; 0x716 <__bad_interrupt>
+  22:	d6 c0       	rjmp	.+428    	; 0x1d0 <__stack+0xf1>
+  24:	e1 c0       	rjmp	.+450    	; 0x1e8 <__stack+0x109>
+  26:	26 c1       	rjmp	.+588    	; 0x274 <__stack+0x195>
+  28:	3f c1       	rjmp	.+638    	; 0x2a8 <__stack+0x1c9>
+  2a:	69 c1       	rjmp	.+722    	; 0x2fe <__stack+0x21f>
+  2c:	8d c1       	rjmp	.+794    	; 0x348 <__stack+0x269>
+  2e:	c8 c1       	rjmp	.+912    	; 0x3c0 <__stack+0x2e1>
+
+00000030 <.dinit>:
+  30:	00 60       	ori	r16, 0x00	; 0
+  32:	00 77       	andi	r16, 0x70	; 112
+  34:	80 00       	.word	0x0080	; ????
+
+00000036 <__ctors_end>:
+  36:	11 24       	eor	r1, r1
+  38:	1f be       	out	0x3f, r1	; 63
+  3a:	cf ed       	ldi	r28, 0xDF	; 223
+  3c:	cd bf       	out	0x3d, r28	; 61
+
+0000003e <__do_copy_data>:
+  3e:	e0 e3       	ldi	r30, 0x30	; 48
+  40:	f0 e0       	ldi	r31, 0x00	; 0
+  42:	40 e0       	ldi	r20, 0x00	; 0
+  44:	17 c0       	rjmp	.+46     	; 0x74 <__do_clear_bss+0x8>
+  46:	b5 91       	lpm	r27, Z+
+  48:	a5 91       	lpm	r26, Z+
+  4a:	35 91       	lpm	r19, Z+
+  4c:	25 91       	lpm	r18, Z+
+  4e:	05 91       	lpm	r16, Z+
+  50:	07 fd       	sbrc	r16, 7
+  52:	0c c0       	rjmp	.+24     	; 0x6c <__do_clear_bss>
+  54:	95 91       	lpm	r25, Z+
+  56:	85 91       	lpm	r24, Z+
+  58:	ef 01       	movw	r28, r30
+  5a:	f9 2f       	mov	r31, r25
+  5c:	e8 2f       	mov	r30, r24
+  5e:	05 90       	lpm	r0, Z+
+  60:	0d 92       	st	X+, r0
+  62:	a2 17       	cp	r26, r18
+  64:	b3 07       	cpc	r27, r19
+  66:	d9 f7       	brne	.-10     	; 0x5e <__SREG__+0x1f>
+  68:	fe 01       	movw	r30, r28
+  6a:	04 c0       	rjmp	.+8      	; 0x74 <__do_clear_bss+0x8>
+
+0000006c <__do_clear_bss>:
+  6c:	1d 92       	st	X+, r1
+  6e:	a2 17       	cp	r26, r18
+  70:	b3 07       	cpc	r27, r19
+  72:	e1 f7       	brne	.-8      	; 0x6c <__do_clear_bss>
+  74:	e5 33       	cpi	r30, 0x35	; 53
+  76:	f4 07       	cpc	r31, r20
+  78:	31 f7       	brne	.-52     	; 0x46 <__SREG__+0x7>
+  7a:	21 d0       	rcall	.+66     	; 0xbe <main>
+  7c:	3f c3       	rjmp	.+1662   	; 0x6fc <exit>
+
+0000007e <_exit>:
+  7e:	f8 94       	cli
+
+00000080 <__stop_program>:
+  80:	ff cf       	rjmp	.-2      	; 0x80 <__stop_program>
+
+Disassembly of section .text:
+
+00000716 <__bad_interrupt>:
+ 716:	74 cc       	rjmp	.-1816   	; 0x0 <__TEXT_REGION_ORIGIN__>
+
+Disassembly of section .text.EEPROMBusy:
+
+0000070a <EEPROMBusy>:
+static volatile uint8_t sg_u8PWRRQAssertedTickTime = 0;
+
+// Returns true if the EEPROM is busy
+static bool EEPROMBusy(void)
+{
+	if (EECR & (1 << EEPE))
+ 70a:	e1 9b       	sbis	0x1c, 1	; 28
+ 70c:	02 c0       	rjmp	.+4      	; 0x712 <EEPROMBusy+0x8>
+	{
+		return(true);
+ 70e:	81 e0       	ldi	r24, 0x01	; 1
+ 710:	08 95       	ret
+	}
+	else
+	{
+		return(false);
+ 712:	80 e0       	ldi	r24, 0x00	; 0
+	}
+}
+ 714:	08 95       	ret
+
+Disassembly of section .text.EEPROMWrite:
+
+000006a2 <EEPROMWrite>:
+// calling this function.
+static void EEPROMWrite(uint8_t u8Address,
+						uint8_t u8Data)
+{
+	// Set programming mode
+	EECR = (0 << EEPM1) | (0 << EEPM0);
+ 6a2:	1c ba       	out	0x1c, r1	; 28
+	
+	// Set the address
+	EEAR = u8Address;
+ 6a4:	90 e0       	ldi	r25, 0x00	; 0
+ 6a6:	9f bb       	out	0x1f, r25	; 31
+ 6a8:	8e bb       	out	0x1e, r24	; 30
+
+	// Now the data register	
+	EEDR = u8Data;
+ 6aa:	6d bb       	out	0x1d, r22	; 29
+	
+	// Start write
+	EECR |= (1 << EEMPE);
+ 6ac:	8c b3       	in	r24, 0x1c	; 28
+ 6ae:	84 60       	ori	r24, 0x04	; 4
+ 6b0:	8c bb       	out	0x1c, r24	; 28
+	EECR |= (1 << EEPE);
+ 6b2:	8c b3       	in	r24, 0x1c	; 28
+ 6b4:	82 60       	ori	r24, 0x02	; 2
+ 6b6:	8c bb       	out	0x1c, r24	; 28
+ 6b8:	08 95       	ret
+
+Disassembly of section .text.EEPROMRead:
+
+000006ce <EEPROMRead>:
+
+// Read a byte from the EEPROM
+static uint8_t EEPROMRead(uint8_t u8Address)
+{
+	// Set the address
+	EEAR = u8Address;
+ 6ce:	90 e0       	ldi	r25, 0x00	; 0
+ 6d0:	9f bb       	out	0x1f, r25	; 31
+ 6d2:	8e bb       	out	0x1e, r24	; 30
+
+	// Flag a read
+	EECR |= (1 << EERE);
+ 6d4:	8c b3       	in	r24, 0x1c	; 28
+ 6d6:	81 60       	ori	r24, 0x01	; 1
+ 6d8:	8c bb       	out	0x1c, r24	; 28
+	
+	return(EEDR);	
+ 6da:	8d b3       	in	r24, 0x1d	; 29
+}
+ 6dc:	08 95       	ret
+
+Disassembly of section .text.TimerReadTicks:
+
+000006ee <TimerReadTicks>:
+// Read the timer ticks
+static uint16_t TimerReadTicks(void)
+{
+	uint16_t u16Ticks;
+	
+	cli();
+ 6ee:	f8 94       	cli
+	u16Ticks = sg_u16TimerTicks;
+ 6f0:	80 91 69 00 	lds	r24, 0x0069	; 0x800069 <sg_u16TimerTicks>
+ 6f4:	90 91 6a 00 	lds	r25, 0x006A	; 0x80006a <sg_u16TimerTicks+0x1>
+	sei();
+ 6f8:	78 94       	sei
+	return(u16Ticks);
+}
+ 6fa:	08 95       	ret
+
+Disassembly of section .text.AlertSetState:
+
+00000648 <AlertSetState>:
+static uint16_t sg_u16LEDIndex;
+static uint16_t sg_u16LEDIndexMax;
+
+static void AlertSetState(EAlerts eAlertState)
+{
+	cli();
+ 648:	f8 94       	cli
+	sg_pu8LEDStippleBase = sg_sLEDAlertPatterns[eAlertState].pu8PatternBase;
+ 64a:	90 e0       	ldi	r25, 0x00	; 0
+ 64c:	9c 01       	movw	r18, r24
+ 64e:	22 0f       	add	r18, r18
+ 650:	33 1f       	adc	r19, r19
+ 652:	22 0f       	add	r18, r18
+ 654:	33 1f       	adc	r19, r19
+ 656:	28 0f       	add	r18, r24
+ 658:	39 1f       	adc	r19, r25
+ 65a:	c9 01       	movw	r24, r18
+ 65c:	02 96       	adiw	r24, 0x02	; 2
+ 65e:	09 2e       	mov	r0, r25
+ 660:	00 0c       	add	r0, r0
+ 662:	aa 0b       	sbc	r26, r26
+ 664:	8e 57       	subi	r24, 0x7E	; 126
+ 666:	9f 4f       	sbci	r25, 0xFF	; 255
+ 668:	af 4f       	sbci	r26, 0xFF	; 255
+ 66a:	fc 01       	movw	r30, r24
+ 66c:	5a 2f       	mov	r21, r26
+ 66e:	25 d0       	rcall	.+74     	; 0x6ba <__xload_3>
+ 670:	60 93 60 00 	sts	0x0060, r22	; 0x800060 <__DATA_REGION_ORIGIN__>
+ 674:	70 93 61 00 	sts	0x0061, r23	; 0x800061 <__DATA_REGION_ORIGIN__+0x1>
+ 678:	80 93 62 00 	sts	0x0062, r24	; 0x800062 <__DATA_REGION_ORIGIN__+0x2>
+	sg_u16LEDIndexMax = sg_sLEDAlertPatterns[eAlertState].u16PatternLengthInBits;
+ 67c:	c9 01       	movw	r24, r18
+ 67e:	33 0f       	add	r19, r19
+ 680:	aa 0b       	sbc	r26, r26
+ 682:	8e 57       	subi	r24, 0x7E	; 126
+ 684:	9f 4f       	sbci	r25, 0xFF	; 255
+ 686:	af 4f       	sbci	r26, 0xFF	; 255
+ 688:	fc 01       	movw	r30, r24
+ 68a:	5a 2f       	mov	r21, r26
+ 68c:	28 d0       	rcall	.+80     	; 0x6de <__xload_2>
+ 68e:	70 93 64 00 	sts	0x0064, r23	; 0x800064 <sg_u16LEDIndexMax+0x1>
+ 692:	60 93 63 00 	sts	0x0063, r22	; 0x800063 <sg_u16LEDIndexMax>
+	sg_u16LEDIndex = 0;
+ 696:	10 92 66 00 	sts	0x0066, r1	; 0x800066 <sg_u16LEDIndex+0x1>
+ 69a:	10 92 65 00 	sts	0x0065, r1	; 0x800065 <sg_u16LEDIndex>
+	sei();
+ 69e:	78 94       	sei
+ 6a0:	08 95       	ret
+
+Disassembly of section .text.__vector_9:
+
+000003e6 <__vector_9>:
+}
+
+// Timer interrupt. Called once per TIMER_PERIOD milliseconds
+ISR(TIM0_COMPA_vect, ISR_NOBLOCK)
+{
+ 3e6:	78 94       	sei
+ 3e8:	1f 92       	push	r1
+ 3ea:	0f 92       	push	r0
+ 3ec:	0f b6       	in	r0, 0x3f	; 63
+ 3ee:	0f 92       	push	r0
+ 3f0:	11 24       	eor	r1, r1
+ 3f2:	2f 93       	push	r18
+ 3f4:	3f 93       	push	r19
+ 3f6:	4f 93       	push	r20
+ 3f8:	5f 93       	push	r21
+ 3fa:	8f 93       	push	r24
+ 3fc:	9f 93       	push	r25
+ 3fe:	af 93       	push	r26
+ 400:	ef 93       	push	r30
+ 402:	ff 93       	push	r31
+	bool bState;
+	
+	sg_u16TimerTicks++;
+ 404:	80 91 69 00 	lds	r24, 0x0069	; 0x800069 <sg_u16TimerTicks>
+ 408:	90 91 6a 00 	lds	r25, 0x006A	; 0x80006a <sg_u16TimerTicks+0x1>
+ 40c:	01 96       	adiw	r24, 0x01	; 1
+ 40e:	90 93 6a 00 	sts	0x006A, r25	; 0x80006a <sg_u16TimerTicks+0x1>
+ 412:	80 93 69 00 	sts	0x0069, r24	; 0x800069 <sg_u16TimerTicks>
+	
+	// Handle LED state
+	if (sg_pu8LEDStippleBase[sg_u16LEDIndex >> 3] & (1 << (sg_u16LEDIndex & 7)))
+ 416:	20 91 65 00 	lds	r18, 0x0065	; 0x800065 <sg_u16LEDIndex>
+ 41a:	30 91 66 00 	lds	r19, 0x0066	; 0x800066 <sg_u16LEDIndex+0x1>
+ 41e:	a9 01       	movw	r20, r18
+ 420:	56 95       	lsr	r21
+ 422:	47 95       	ror	r20
+ 424:	56 95       	lsr	r21
+ 426:	47 95       	ror	r20
+ 428:	56 95       	lsr	r21
+ 42a:	47 95       	ror	r20
+ 42c:	80 91 60 00 	lds	r24, 0x0060	; 0x800060 <__DATA_REGION_ORIGIN__>
+ 430:	90 91 61 00 	lds	r25, 0x0061	; 0x800061 <__DATA_REGION_ORIGIN__+0x1>
+ 434:	a0 91 62 00 	lds	r26, 0x0062	; 0x800062 <__DATA_REGION_ORIGIN__+0x2>
+ 438:	84 0f       	add	r24, r20
+ 43a:	95 1f       	adc	r25, r21
+ 43c:	a1 1d       	adc	r26, r1
+ 43e:	57 fd       	sbrc	r21, 7
+ 440:	aa 95       	dec	r26
+ 442:	fc 01       	movw	r30, r24
+ 444:	84 91       	lpm	r24, Z
+ 446:	a7 fd       	sbrc	r26, 7
+ 448:	80 81       	ld	r24, Z
+ 44a:	27 70       	andi	r18, 0x07	; 7
+ 44c:	33 27       	eor	r19, r19
+ 44e:	90 e0       	ldi	r25, 0x00	; 0
+ 450:	02 c0       	rjmp	.+4      	; 0x456 <__LOCK_REGION_LENGTH__+0x56>
+ 452:	95 95       	asr	r25
+ 454:	87 95       	ror	r24
+ 456:	2a 95       	dec	r18
+ 458:	e2 f7       	brpl	.-8      	; 0x452 <__LOCK_REGION_LENGTH__+0x52>
+ 45a:	80 ff       	sbrs	r24, 0
+ 45c:	02 c0       	rjmp	.+4      	; 0x462 <__LOCK_REGION_LENGTH__+0x62>
+	{
+		bState = true;
+ 45e:	81 e0       	ldi	r24, 0x01	; 1
+ 460:	01 c0       	rjmp	.+2      	; 0x464 <__LOCK_REGION_LENGTH__+0x64>
+	}
+	else
+	{
+		bState = false;
+ 462:	80 e0       	ldi	r24, 0x00	; 0
+	}
+	
+	// Set the power LED's state
+	LED_POWER_SET(bState);
+ 464:	88 23       	and	r24, r24
+ 466:	31 f0       	breq	.+12     	; 0x474 <__LOCK_REGION_LENGTH__+0x74>
+ 468:	f8 94       	cli
+ 46a:	8a b3       	in	r24, 0x1a	; 26
+ 46c:	8b 7f       	andi	r24, 0xFB	; 251
+ 46e:	8a bb       	out	0x1a, r24	; 26
+ 470:	78 94       	sei
+ 472:	05 c0       	rjmp	.+10     	; 0x47e <__LOCK_REGION_LENGTH__+0x7e>
+ 474:	f8 94       	cli
+ 476:	8a b3       	in	r24, 0x1a	; 26
+ 478:	84 60       	ori	r24, 0x04	; 4
+ 47a:	8a bb       	out	0x1a, r24	; 26
+ 47c:	78 94       	sei
+	
+	++sg_u16LEDIndex;
+ 47e:	80 91 65 00 	lds	r24, 0x0065	; 0x800065 <sg_u16LEDIndex>
+ 482:	90 91 66 00 	lds	r25, 0x0066	; 0x800066 <sg_u16LEDIndex+0x1>
+ 486:	01 96       	adiw	r24, 0x01	; 1
+ 488:	90 93 66 00 	sts	0x0066, r25	; 0x800066 <sg_u16LEDIndex+0x1>
+ 48c:	80 93 65 00 	sts	0x0065, r24	; 0x800065 <sg_u16LEDIndex>
+	if (sg_u16LEDIndex >= sg_u16LEDIndexMax)
+ 490:	20 91 63 00 	lds	r18, 0x0063	; 0x800063 <sg_u16LEDIndexMax>
+ 494:	30 91 64 00 	lds	r19, 0x0064	; 0x800064 <sg_u16LEDIndexMax+0x1>
+ 498:	82 17       	cp	r24, r18
+ 49a:	93 07       	cpc	r25, r19
+ 49c:	20 f0       	brcs	.+8      	; 0x4a6 <__LOCK_REGION_LENGTH__+0xa6>
+	{
+		sg_u16LEDIndex = 0;
+ 49e:	10 92 66 00 	sts	0x0066, r1	; 0x800066 <sg_u16LEDIndex+0x1>
+ 4a2:	10 92 65 00 	sts	0x0065, r1	; 0x800065 <sg_u16LEDIndex>
+	}
+	
+	// Handle power button
+	bState = BUTTON_POWER();
+ 4a6:	89 b3       	in	r24, 0x19	; 25
+ 4a8:	91 e0       	ldi	r25, 0x01	; 1
+ 4aa:	28 2f       	mov	r18, r24
+ 4ac:	21 70       	andi	r18, 0x01	; 1
+ 4ae:	80 fd       	sbrc	r24, 0
+ 4b0:	90 e0       	ldi	r25, 0x00	; 0
+	if (bState != sg_bPowerButtonState)
+ 4b2:	80 91 72 00 	lds	r24, 0x0072	; 0x800072 <sg_bPowerButtonState>
+ 4b6:	98 17       	cp	r25, r24
+ 4b8:	b9 f0       	breq	.+46     	; 0x4e8 <__LOCK_REGION_LENGTH__+0xe8>
+	{
+		sg_u8PowerButtonDebounce++;
+ 4ba:	80 91 73 00 	lds	r24, 0x0073	; 0x800073 <sg_u8PowerButtonDebounce>
+ 4be:	8f 5f       	subi	r24, 0xFF	; 255
+ 4c0:	80 93 73 00 	sts	0x0073, r24	; 0x800073 <sg_u8PowerButtonDebounce>
+		if (sg_u8PowerButtonDebounce >= (BUTTON_DEBOUNCE / TIMER_TICK_MS))
+ 4c4:	8f 30       	cpi	r24, 0x0F	; 15
+ 4c6:	90 f0       	brcs	.+36     	; 0x4ec <__LOCK_REGION_LENGTH__+0xec>
+		{
+			// We've changed state!
+
+			// If not pressed to pressed..
+			if (bState)			
+ 4c8:	21 11       	cpse	r18, r1
+ 4ca:	03 c0       	rjmp	.+6      	; 0x4d2 <__LOCK_REGION_LENGTH__+0xd2>
+			{
+				// We've gone from not pressed to pressed
+				sg_bPowerRequest = true;
+ 4cc:	81 e0       	ldi	r24, 0x01	; 1
+ 4ce:	80 93 6f 00 	sts	0x006F, r24	; 0x80006f <sg_bPowerRequest>
+			{
+				// We've gone from pressed to released
+			}
+			
+			// Record our new state
+			sg_bPowerButtonState = bState;
+ 4d2:	90 93 72 00 	sts	0x0072, r25	; 0x800072 <sg_bPowerButtonState>
+			sg_u8PowerButtonDebounce = 0;
+ 4d6:	10 92 73 00 	sts	0x0073, r1	; 0x800073 <sg_u8PowerButtonDebounce>
+			sg_u16PowerOverrideTimer = 0;
+ 4da:	10 92 68 00 	sts	0x0068, r1	; 0x800068 <sg_u16PowerOverrideTimer+0x1>
+ 4de:	10 92 67 00 	sts	0x0067, r1	; 0x800067 <sg_u16PowerOverrideTimer>
+			sg_bPowerOverrideHeld = false;
+ 4e2:	10 92 6e 00 	sts	0x006E, r1	; 0x80006e <sg_bPowerOverrideHeld>
+ 4e6:	02 c0       	rjmp	.+4      	; 0x4ec <__LOCK_REGION_LENGTH__+0xec>
+		}
+	}
+	else
+	{
+		// It's steady. Keep the debounce
+		sg_u8PowerButtonDebounce = 0;
+ 4e8:	10 92 73 00 	sts	0x0073, r1	; 0x800073 <sg_u8PowerButtonDebounce>
+	}
+	
+	// If the power button is held and continues to be held, then increase our override counter
+	// until it overflows.
+	if (sg_bPowerButtonState && bState)
+ 4ec:	80 91 72 00 	lds	r24, 0x0072	; 0x800072 <sg_bPowerButtonState>
+ 4f0:	88 23       	and	r24, r24
+ 4f2:	a9 f0       	breq	.+42     	; 0x51e <__LOCK_REGION_LENGTH__+0x11e>
+ 4f4:	21 11       	cpse	r18, r1
+ 4f6:	13 c0       	rjmp	.+38     	; 0x51e <__LOCK_REGION_LENGTH__+0x11e>
+	{
+		if (sg_u16PowerOverrideTimer >= (POWER_BUTTON_OVERRIDE / TIMER_TICK_MS))
+ 4f8:	80 91 67 00 	lds	r24, 0x0067	; 0x800067 <sg_u16PowerOverrideTimer>
+ 4fc:	90 91 68 00 	lds	r25, 0x0068	; 0x800068 <sg_u16PowerOverrideTimer+0x1>
+ 500:	80 39       	cpi	r24, 0x90	; 144
+ 502:	21 e0       	ldi	r18, 0x01	; 1
+ 504:	92 07       	cpc	r25, r18
+ 506:	58 f4       	brcc	.+22     	; 0x51e <__LOCK_REGION_LENGTH__+0x11e>
+		{
+			// No further!
+		}
+		else
+		{
+			sg_u16PowerOverrideTimer++;
+ 508:	01 96       	adiw	r24, 0x01	; 1
+ 50a:	90 93 68 00 	sts	0x0068, r25	; 0x800068 <sg_u16PowerOverrideTimer+0x1>
+ 50e:	80 93 67 00 	sts	0x0067, r24	; 0x800067 <sg_u16PowerOverrideTimer>
+			if (sg_u16PowerOverrideTimer >= (POWER_BUTTON_OVERRIDE / TIMER_TICK_MS))
+ 512:	80 39       	cpi	r24, 0x90	; 144
+ 514:	91 40       	sbci	r25, 0x01	; 1
+ 516:	18 f0       	brcs	.+6      	; 0x51e <__LOCK_REGION_LENGTH__+0x11e>
+			{
+				sg_bPowerOverrideHeld = true;
+ 518:	81 e0       	ldi	r24, 0x01	; 1
+ 51a:	80 93 6e 00 	sts	0x006E, r24	; 0x80006e <sg_bPowerOverrideHeld>
+			}
+		}
+	}
+	
+	// And the reset button
+	bState = BUTTON_RESET();
+ 51e:	89 b3       	in	r24, 0x19	; 25
+ 520:	91 e0       	ldi	r25, 0x01	; 1
+ 522:	28 2f       	mov	r18, r24
+ 524:	22 70       	andi	r18, 0x02	; 2
+ 526:	81 fd       	sbrc	r24, 1
+ 528:	90 e0       	ldi	r25, 0x00	; 0
+	if (bState != sg_bResetButtonState)
+ 52a:	80 91 70 00 	lds	r24, 0x0070	; 0x800070 <sg_bResetButtonState>
+ 52e:	98 17       	cp	r25, r24
+ 530:	d1 f0       	breq	.+52     	; 0x566 <__LOCK_REGION_LENGTH__+0x166>
+	{
+		sg_u8ResetButtonDebounce++;
+ 532:	80 91 71 00 	lds	r24, 0x0071	; 0x800071 <sg_u8ResetButtonDebounce>
+ 536:	8f 5f       	subi	r24, 0xFF	; 255
+ 538:	80 93 71 00 	sts	0x0071, r24	; 0x800071 <sg_u8ResetButtonDebounce>
+		if (sg_u8ResetButtonDebounce >= (BUTTON_DEBOUNCE / TIMER_TICK_MS))
+ 53c:	8f 30       	cpi	r24, 0x0F	; 15
+ 53e:	a8 f0       	brcs	.+42     	; 0x56a <__LOCK_REGION_LENGTH__+0x16a>
+		{
+			// We've changed state!
+
+			// If not pressed to pressed..
+			if (bState)
+ 540:	21 11       	cpse	r18, r1
+ 542:	09 c0       	rjmp	.+18     	; 0x556 <__LOCK_REGION_LENGTH__+0x156>
+			{
+				// Assert reset
+				RESET_SET(true);
+ 544:	f8 94       	cli
+ 546:	8b b3       	in	r24, 0x1b	; 27
+ 548:	87 7f       	andi	r24, 0xF7	; 247
+ 54a:	8b bb       	out	0x1b, r24	; 27
+ 54c:	8a b3       	in	r24, 0x1a	; 26
+ 54e:	88 60       	ori	r24, 0x08	; 8
+ 550:	8a bb       	out	0x1a, r24	; 26
+ 552:	78 94       	sei
+ 554:	03 c0       	rjmp	.+6      	; 0x55c <__LOCK_REGION_LENGTH__+0x15c>
+			}
+			else
+			{
+				// We've gone from pressed to released
+				sg_bResetRequest = true;
+ 556:	81 e0       	ldi	r24, 0x01	; 1
+ 558:	80 93 6d 00 	sts	0x006D, r24	; 0x80006d <sg_bResetRequest>
+			}
+			
+			// Record our new state
+			sg_bResetButtonState = bState;
+ 55c:	90 93 70 00 	sts	0x0070, r25	; 0x800070 <sg_bResetButtonState>
+			sg_u8ResetButtonDebounce = 0;
+ 560:	10 92 71 00 	sts	0x0071, r1	; 0x800071 <sg_u8ResetButtonDebounce>
+ 564:	02 c0       	rjmp	.+4      	; 0x56a <__LOCK_REGION_LENGTH__+0x16a>
+		}
+	}
+	else
+	{
+		// It's steady. Keep the debounce
+		sg_u8ResetButtonDebounce = 0;
+ 566:	10 92 71 00 	sts	0x0071, r1	; 0x800071 <sg_u8ResetButtonDebounce>
+	}
+
+	// Now power request/grant but only if we're monitoring state.
+	if (ESTATE_MONITOR == sg_eState)
+ 56a:	80 91 75 00 	lds	r24, 0x0075	; 0x800075 <sg_eState>
+ 56e:	81 30       	cpi	r24, 0x01	; 1
+ 570:	69 f5       	brne	.+90     	; 0x5cc <__LOCK_REGION_LENGTH__+0x1cc>
+	{
+		bState = PWR_REQ_GET();
+ 572:	96 b3       	in	r25, 0x16	; 22
+ 574:	21 e0       	ldi	r18, 0x01	; 1
+ 576:	89 2f       	mov	r24, r25
+ 578:	84 70       	andi	r24, 0x04	; 4
+ 57a:	92 ff       	sbrs	r25, 2
+ 57c:	20 e0       	ldi	r18, 0x00	; 0
+		
+		// Did we hit a 0->1 transition?
+		if ((false == sg_bPWRRQLastState) &&
+ 57e:	90 91 76 00 	lds	r25, 0x0076	; 0x800076 <sg_bPWRRQLastState>
+ 582:	91 11       	cpse	r25, r1
+ 584:	03 c0       	rjmp	.+6      	; 0x58c <__LOCK_REGION_LENGTH__+0x18c>
+ 586:	81 11       	cpse	r24, r1
+			(bState))
+		{
+			// 0->1 transition
+			sg_u8PWRRQAssertedTickTime = 0;				
+ 588:	10 92 74 00 	sts	0x0074, r1	; 0x800074 <sg_u8PWRRQAssertedTickTime>
+		}
+		
+		// How about a 1->0 transition
+		if ((sg_bPWRRQLastState) &&
+ 58c:	99 23       	and	r25, r25
+ 58e:	69 f0       	breq	.+26     	; 0x5aa <__LOCK_REGION_LENGTH__+0x1aa>
+ 590:	81 11       	cpse	r24, r1
+ 592:	0b c0       	rjmp	.+22     	; 0x5aa <__LOCK_REGION_LENGTH__+0x1aa>
+		{
+			// 1->0 transition
+			
+			// If we're between PWR_GR_REQUEST_MIN and PWR_GR_REQUEST_MAX, then we set
+			// the fact that we're in controlled shutdown mode
+			if ((sg_u8PWRRQAssertedTickTime >= (PWR_GR_REQUEST_MIN / TIMER_TICK_MS)) &&
+ 594:	90 91 74 00 	lds	r25, 0x0074	; 0x800074 <sg_u8PWRRQAssertedTickTime>
+ 598:	92 30       	cpi	r25, 0x02	; 2
+ 59a:	38 f0       	brcs	.+14     	; 0x5aa <__LOCK_REGION_LENGTH__+0x1aa>
+				(sg_u8PWRRQAssertedTickTime <= (PWR_GR_REQUEST_MAX / TIMER_TICK_MS)))
+ 59c:	90 91 74 00 	lds	r25, 0x0074	; 0x800074 <sg_u8PWRRQAssertedTickTime>
+		{
+			// 1->0 transition
+			
+			// If we're between PWR_GR_REQUEST_MIN and PWR_GR_REQUEST_MAX, then we set
+			// the fact that we're in controlled shutdown mode
+			if ((sg_u8PWRRQAssertedTickTime >= (PWR_GR_REQUEST_MIN / TIMER_TICK_MS)) &&
+ 5a0:	9b 30       	cpi	r25, 0x0B	; 11
+ 5a2:	18 f4       	brcc	.+6      	; 0x5aa <__LOCK_REGION_LENGTH__+0x1aa>
+				(sg_u8PWRRQAssertedTickTime <= (PWR_GR_REQUEST_MAX / TIMER_TICK_MS)))
+			{
+				// We've now armed coordinated shutdown mode!
+				sg_bCoordinatedShutdownMode = true;
+ 5a4:	91 e0       	ldi	r25, 0x01	; 1
+ 5a6:	90 93 6c 00 	sts	0x006C, r25	; 0x80006c <sg_bCoordinatedShutdownMode>
+				// Otherwise ignore the pulse. Either too long or too short.
+			}
+		}
+
+		// Record it!
+		sg_bPWRRQLastState = bState;
+ 5aa:	20 93 76 00 	sts	0x0076, r18	; 0x800076 <sg_bPWRRQLastState>
+		
+		// If we're not asserted, 
+		if (false == bState)
+ 5ae:	81 11       	cpse	r24, r1
+ 5b0:	03 c0       	rjmp	.+6      	; 0x5b8 <__LOCK_REGION_LENGTH__+0x1b8>
+		{
+			sg_u8PWRRQAssertedTickTime = 0;
+ 5b2:	10 92 74 00 	sts	0x0074, r1	; 0x800074 <sg_u8PWRRQAssertedTickTime>
+ 5b6:	0c c0       	rjmp	.+24     	; 0x5d0 <__LOCK_REGION_LENGTH__+0x1d0>
+		}
+		else
+		{
+			// Increment time up to PWR_GT_POWER_DOWN milliseconds
+			if (sg_u8PWRRQAssertedTickTime <= (PWR_GR_POWER_DOWN / TIMER_TICK_MS))
+ 5b8:	80 91 74 00 	lds	r24, 0x0074	; 0x800074 <sg_u8PWRRQAssertedTickTime>
+ 5bc:	8f 31       	cpi	r24, 0x1F	; 31
+ 5be:	40 f4       	brcc	.+16     	; 0x5d0 <__LOCK_REGION_LENGTH__+0x1d0>
+			{
+				sg_u8PWRRQAssertedTickTime++;
+ 5c0:	80 91 74 00 	lds	r24, 0x0074	; 0x800074 <sg_u8PWRRQAssertedTickTime>
+ 5c4:	8f 5f       	subi	r24, 0xFF	; 255
+ 5c6:	80 93 74 00 	sts	0x0074, r24	; 0x800074 <sg_u8PWRRQAssertedTickTime>
+ 5ca:	02 c0       	rjmp	.+4      	; 0x5d0 <__LOCK_REGION_LENGTH__+0x1d0>
+	}
+	else
+	{
+		// We're in a state where we don't want to monitor the PWR RQ pin, so
+		// keep the counter clear so nothing glitches
+		sg_u8PWRRQAssertedTickTime = 0;
+ 5cc:	10 92 74 00 	sts	0x0074, r1	; 0x800074 <sg_u8PWRRQAssertedTickTime>
+	}
+}
+ 5d0:	ff 91       	pop	r31
+ 5d2:	ef 91       	pop	r30
+ 5d4:	af 91       	pop	r26
+ 5d6:	9f 91       	pop	r25
+ 5d8:	8f 91       	pop	r24
+ 5da:	5f 91       	pop	r21
+ 5dc:	4f 91       	pop	r20
+ 5de:	3f 91       	pop	r19
+ 5e0:	2f 91       	pop	r18
+ 5e2:	0f 90       	pop	r0
+ 5e4:	0f be       	out	0x3f, r0	; 63
+ 5e6:	0f 90       	pop	r0
+ 5e8:	1f 90       	pop	r1
+ 5ea:	18 95       	reti
+
+Disassembly of section .text.__vector_2:
+
+000005ec <__vector_2>:
+
+// Look for PWR_GOOD going away
+ISR(PCINT0_vect, ISR_NOBLOCK) 
+{
+ 5ec:	78 94       	sei
+ 5ee:	1f 92       	push	r1
+ 5f0:	0f 92       	push	r0
+ 5f2:	0f b6       	in	r0, 0x3f	; 63
+ 5f4:	0f 92       	push	r0
+ 5f6:	11 24       	eor	r1, r1
+ 5f8:	2f 93       	push	r18
+ 5fa:	8f 93       	push	r24
+ 5fc:	9f 93       	push	r25
+	if (PWR_OK())
+ 5fe:	89 b3       	in	r24, 0x19	; 25
+ 600:	29 b3       	in	r18, 0x19	; 25
+ 602:	90 e0       	ldi	r25, 0x00	; 0
+ 604:	02 c0       	rjmp	.+4      	; 0x60a <__vector_2+0x1e>
+ 606:	95 95       	asr	r25
+ 608:	87 95       	ror	r24
+ 60a:	2a 95       	dec	r18
+ 60c:	e2 f7       	brpl	.-8      	; 0x606 <__vector_2+0x1a>
+ 60e:	80 fd       	sbrc	r24, 0
+ 610:	13 c0       	rjmp	.+38     	; 0x638 <__vector_2+0x4c>
+		// Don't care about positive going power changes
+	}
+	else
+	{
+		// Stop both interrupts
+		IRQ_PWR_OK_DISABLE();		// Shut off PWR_OK interrupts
+ 612:	8b b7       	in	r24, 0x3b	; 59
+ 614:	8f 7e       	andi	r24, 0xEF	; 239
+ 616:	8b bf       	out	0x3b, r24	; 59
+		
+		// Power fault! Assert reset.
+		RESET_SET(true);
+ 618:	f8 94       	cli
+ 61a:	8b b3       	in	r24, 0x1b	; 27
+ 61c:	87 7f       	andi	r24, 0xF7	; 247
+ 61e:	8b bb       	out	0x1b, r24	; 27
+ 620:	8a b3       	in	r24, 0x1a	; 26
+ 622:	88 60       	ori	r24, 0x08	; 8
+ 624:	8a bb       	out	0x1a, r24	; 26
+ 626:	78 94       	sei
+		
+		// Deassert PSON
+		PSON_SET(false);
+ 628:	f8 94       	cli
+ 62a:	88 b3       	in	r24, 0x18	; 24
+ 62c:	81 60       	ori	r24, 0x01	; 1
+ 62e:	88 bb       	out	0x18, r24	; 24
+ 630:	78 94       	sei
+		
+		// Signal a power fault
+		sg_bPowerFault = true;
+ 632:	81 e0       	ldi	r24, 0x01	; 1
+ 634:	80 93 6b 00 	sts	0x006B, r24	; 0x80006b <sg_bPowerFault>
+	}
+}
+ 638:	9f 91       	pop	r25
+ 63a:	8f 91       	pop	r24
+ 63c:	2f 91       	pop	r18
+ 63e:	0f 90       	pop	r0
+ 640:	0f be       	out	0x3f, r0	; 63
+ 642:	0f 90       	pop	r0
+ 644:	1f 90       	pop	r1
+ 646:	18 95       	reti
+
+Disassembly of section .text.main:
+
+000000be <main>:
+{
+	bool bResetAssert = false;
+	bool bPowerOn = false;
+	uint16_t u16Timestamp;
+	
+	cli();
+  be:	f8 94       	cli
+	// Set up directions on critical pins
+	
+	// ********** INPUTS
+	
+	// Power button
+	BUTTON_POWER_DDR &= (uint8_t) ~(1 << BUTTON_POWER_BIT);
+  c0:	8a b3       	in	r24, 0x1a	; 26
+  c2:	8e 7f       	andi	r24, 0xFE	; 254
+  c4:	8a bb       	out	0x1a, r24	; 26
+	BUTTON_POWER_PORT |= (1 << BUTTON_POWER_BIT);
+  c6:	8b b3       	in	r24, 0x1b	; 27
+  c8:	81 60       	ori	r24, 0x01	; 1
+  ca:	8b bb       	out	0x1b, r24	; 27
+	
+	// Reset button
+	BUTTON_RESET_DDR &= (uint8_t) ~(1 << BUTTON_RESET_BIT);
+  cc:	8a b3       	in	r24, 0x1a	; 26
+  ce:	8d 7f       	andi	r24, 0xFD	; 253
+  d0:	8a bb       	out	0x1a, r24	; 26
+	BUTTON_RESET_PORT |= (1 << BUTTON_RESET_BIT);
+  d2:	8b b3       	in	r24, 0x1b	; 27
+  d4:	82 60       	ori	r24, 0x02	; 2
+  d6:	8b bb       	out	0x1b, r24	; 27
+	
+	// PWR_OK
+	PWR_OK_DDR &= (uint8_t) ~(1 << PWR_OK_BIT);
+  d8:	8a b3       	in	r24, 0x1a	; 26
+  da:	8f 77       	andi	r24, 0x7F	; 127
+  dc:	8a bb       	out	0x1a, r24	; 26
+	PWR_OK_PORT |= (1 << PWR_OK_BIT);
+  de:	8b b3       	in	r24, 0x1b	; 27
+  e0:	80 68       	ori	r24, 0x80	; 128
+  e2:	8b bb       	out	0x1b, r24	; 27
+	
+	// Reset request - input with no pullup
+	RESET_REQUEST_DDR &= (uint8_t) ~(1 << RESET_REQUEST_BIT);
+  e4:	87 b3       	in	r24, 0x17	; 23
+  e6:	8d 7f       	andi	r24, 0xFD	; 253
+  e8:	87 bb       	out	0x17, r24	; 23
+	RESET_REQUEST_PORT &= (uint8_t) ~(1 << RESET_REQUEST_BIT);
+  ea:	88 b3       	in	r24, 0x18	; 24
+  ec:	8d 7f       	andi	r24, 0xFD	; 253
+  ee:	88 bb       	out	0x18, r24	; 24
+	
+	// ********** OUTPUTS
+	
+	// Power LED (power status)
+	LED_POWER_DDR |= (1 << LED_POWER_BIT);
+  f0:	8a b3       	in	r24, 0x1a	; 26
+  f2:	84 60       	ori	r24, 0x04	; 4
+  f4:	8a bb       	out	0x1a, r24	; 26
+	LED_POWER_PORT |= (1 << LED_POWER_BIT);
+  f6:	8b b3       	in	r24, 0x1b	; 27
+  f8:	84 60       	ori	r24, 0x04	; 4
+  fa:	8b bb       	out	0x1b, r24	; 27
+	
+	// PSON (tells the power supply to turn on)
+	PSON_DDR |= (1 << PSON_BIT);
+  fc:	87 b3       	in	r24, 0x17	; 23
+  fe:	81 60       	ori	r24, 0x01	; 1
+ 100:	87 bb       	out	0x17, r24	; 23
+	
+	// Reset drive
+	RESET_DDR |= (1 << RESET_BIT);
+ 102:	8a b3       	in	r24, 0x1a	; 26
+ 104:	88 60       	ori	r24, 0x08	; 8
+ 106:	8a bb       	out	0x1a, r24	; 26
+	
+	// First thing - read PWROK signal from the power supply. If it's asserted,
+	// we need to be certain we're asserting PSON in order to prevent glitching.
+
+	// If PWR_OK is asserted, then keep 
+	if (PWR_OK())
+ 108:	89 b3       	in	r24, 0x19	; 25
+ 10a:	29 b3       	in	r18, 0x19	; 25
+ 10c:	90 e0       	ldi	r25, 0x00	; 0
+ 10e:	02 c0       	rjmp	.+4      	; 0x114 <__stack+0x35>
+ 110:	95 95       	asr	r25
+ 112:	87 95       	ror	r24
+ 114:	2a 95       	dec	r18
+ 116:	e2 f7       	brpl	.-8      	; 0x110 <__stack+0x31>
+ 118:	80 ff       	sbrs	r24, 0
+ 11a:	0a c0       	rjmp	.+20     	; 0x130 <__stack+0x51>
+	{
+		// Power good is OK, assert PSON.
+		
+		// Drive PB0 low to keep PSON
+		PSON_SET(true);
+ 11c:	f8 94       	cli
+ 11e:	88 b3       	in	r24, 0x18	; 24
+ 120:	8e 7f       	andi	r24, 0xFE	; 254
+ 122:	88 bb       	out	0x18, r24	; 24
+ 124:	78 94       	sei
+		
+		// Jump to the powered-on state
+		sg_eState = ESTATE_MONITOR;
+ 126:	81 e0       	ldi	r24, 0x01	; 1
+ 128:	80 93 75 00 	sts	0x0075, r24	; 0x800075 <sg_eState>
+#define POWER_STATE_ON					0x4c
+#define POWER_STATE_OFF					0xeb
+
+int main(void)
+{
+	bool bResetAssert = false;
+ 12c:	80 e0       	ldi	r24, 0x00	; 0
+ 12e:	06 c0       	rjmp	.+12     	; 0x13c <__stack+0x5d>
+	}
+	else
+	{
+		// Power good is not asserted, deassert PSON and assert reset.
+		// Drive PB0 high to deassert PSON
+		PSON_SET(false);
+ 130:	f8 94       	cli
+ 132:	88 b3       	in	r24, 0x18	; 24
+ 134:	81 60       	ori	r24, 0x01	; 1
+ 136:	88 bb       	out	0x18, r24	; 24
+ 138:	78 94       	sei
+		
+		// Ensure reset gets asserted
+		bResetAssert = true;
+ 13a:	81 e0       	ldi	r24, 0x01	; 1
+	}
+	
+	// Assert reset accordingly
+	RESET_SET(bResetAssert);
+ 13c:	88 23       	and	r24, r24
+ 13e:	49 f0       	breq	.+18     	; 0x152 <__stack+0x73>
+ 140:	f8 94       	cli
+ 142:	8b b3       	in	r24, 0x1b	; 27
+ 144:	87 7f       	andi	r24, 0xF7	; 247
+ 146:	8b bb       	out	0x1b, r24	; 27
+ 148:	8a b3       	in	r24, 0x1a	; 26
+ 14a:	88 60       	ori	r24, 0x08	; 8
+ 14c:	8a bb       	out	0x1a, r24	; 26
+ 14e:	78 94       	sei
+ 150:	08 c0       	rjmp	.+16     	; 0x162 <__stack+0x83>
+ 152:	f8 94       	cli
+ 154:	8a b3       	in	r24, 0x1a	; 26
+ 156:	87 7f       	andi	r24, 0xF7	; 247
+ 158:	8a bb       	out	0x1a, r24	; 26
+ 15a:	8b b3       	in	r24, 0x1b	; 27
+ 15c:	88 60       	ori	r24, 0x08	; 8
+ 15e:	8b bb       	out	0x1b, r24	; 27
+ 160:	78 94       	sei
+
+	// Turn off the power LED
+	LED_POWER_SET(false);
+ 162:	f8 94       	cli
+ 164:	8a b3       	in	r24, 0x1a	; 26
+ 166:	84 60       	ori	r24, 0x04	; 4
+ 168:	8a bb       	out	0x1a, r24	; 26
+ 16a:	78 94       	sei
+
+	// Turn off the power LED
+	AlertSetState(EALERT_OFF);
+ 16c:	80 e0       	ldi	r24, 0x00	; 0
+ 16e:	6c d2       	rcall	.+1240   	; 0x648 <AlertSetState>
+	
+	// Sample the state of the power and reset buttons
+	sg_bPowerButtonState = BUTTON_POWER();
+ 170:	99 b3       	in	r25, 0x19	; 25
+ 172:	81 e0       	ldi	r24, 0x01	; 1
+ 174:	98 27       	eor	r25, r24
+ 176:	91 70       	andi	r25, 0x01	; 1
+ 178:	90 93 72 00 	sts	0x0072, r25	; 0x800072 <sg_bPowerButtonState>
+	sg_bResetButtonState = BUTTON_RESET();
+ 17c:	99 b3       	in	r25, 0x19	; 25
+ 17e:	96 95       	lsr	r25
+ 180:	89 27       	eor	r24, r25
+ 182:	81 70       	andi	r24, 0x01	; 1
+ 184:	80 93 70 00 	sts	0x0070, r24	; 0x800070 <sg_bResetButtonState>
+	
+	// Ensure the power request/grant signal is set as an input and not an output
+	PWRGR_REQ_SET(false);
+ 188:	f8 94       	cli
+ 18a:	87 b3       	in	r24, 0x17	; 23
+ 18c:	8b 7f       	andi	r24, 0xFB	; 251
+ 18e:	87 bb       	out	0x17, r24	; 23
+ 190:	88 b3       	in	r24, 0x18	; 24
+ 192:	8b 7f       	andi	r24, 0xFB	; 251
+ 194:	88 bb       	out	0x18, r24	; 24
+ 196:	78 94       	sei
+	
+	// Set clock prescaler to /1 for 8mhz internal operation
+	CLKPR = (1 << CLKPCE);
+ 198:	80 e8       	ldi	r24, 0x80	; 128
+ 19a:	86 bd       	out	0x26, r24	; 38
+	CLKPR = 0;
+ 19c:	16 bc       	out	0x26, r1	; 38
+	
+	// Now init timer 0
+	
+	// TCCR0A - pins disconnected, CTC mode, reset at OCRA
+	TCCR0A = (1 << WGM01);
+ 19e:	82 e0       	ldi	r24, 0x02	; 2
+ 1a0:	80 bf       	out	0x30, r24	; 48
+	
+	// Prescaler to /1024
+	TCCR0B = (1 << CS02) | (1 << CS00);
+ 1a2:	85 e0       	ldi	r24, 0x05	; 5
+ 1a4:	83 bf       	out	0x33, r24	; 51
+	
+	// Counter values
+	TCNT0 = 0;
+ 1a6:	12 be       	out	0x32, r1	; 50
+	OCR0A = TIMER_DIVISOR;
+ 1a8:	8e e4       	ldi	r24, 0x4E	; 78
+ 1aa:	86 bf       	out	0x36, r24	; 54
+	
+	// Init interrupt on A
+	TIMSK0 |= (1 << OCIE0A);
+ 1ac:	89 b7       	in	r24, 0x39	; 57
+ 1ae:	82 60       	ori	r24, 0x02	; 2
+ 1b0:	89 bf       	out	0x39, r24	; 57
+	
+	// Enable all interrupts!
+	sei();
+ 1b2:	78 94       	sei
+	
+	u16Timestamp = TimerReadTicks();
+ 1b4:	9c d2       	rcall	.+1336   	; 0x6ee <TimerReadTicks>
+ 1b6:	ec 01       	movw	r28, r24
+#define POWER_STATE_OFF					0xeb
+
+int main(void)
+{
+	bool bResetAssert = false;
+	bool bPowerOn = false;
+ 1b8:	10 e0       	ldi	r17, 0x00	; 0
+	u16Timestamp = TimerReadTicks();
+	
+	// Loop forever
+	for (;;)	
+	{
+		switch (sg_eState)
+ 1ba:	80 91 75 00 	lds	r24, 0x0075	; 0x800075 <sg_eState>
+ 1be:	90 e0       	ldi	r25, 0x00	; 0
+ 1c0:	87 30       	cpi	r24, 0x07	; 7
+ 1c2:	91 05       	cpc	r25, r1
+ 1c4:	08 f0       	brcs	.+2      	; 0x1c8 <__stack+0xe9>
+ 1c6:	0e c1       	rjmp	.+540    	; 0x3e4 <__stack+0x305>
+ 1c8:	fc 01       	movw	r30, r24
+ 1ca:	ef 5e       	subi	r30, 0xEF	; 239
+ 1cc:	ff 4f       	sbci	r31, 0xFF	; 255
+ 1ce:	09 94       	ijmp
+			case ESTATE_INIT:
+			{
+				uint8_t u8Data;
+				
+				// Figure out of power state retention should shut off or turn on power.
+				u8Data = EEPROMRead(POWER_STATE_RETENTION_ADDRESS);
+ 1d0:	80 e0       	ldi	r24, 0x00	; 0
+ 1d2:	7d d2       	rcall	.+1274   	; 0x6ce <EEPROMRead>
+				if (POWER_STATE_ON == u8Data)
+ 1d4:	8c 34       	cpi	r24, 0x4C	; 76
+ 1d6:	21 f4       	brne	.+8      	; 0x1e0 <__stack+0x101>
+				{
+					// Power on!
+					sg_eState = ESTATE_POWER_ON;
+ 1d8:	82 e0       	ldi	r24, 0x02	; 2
+ 1da:	80 93 75 00 	sts	0x0075, r24	; 0x800075 <sg_eState>
+ 1de:	ed cf       	rjmp	.-38     	; 0x1ba <__stack+0xdb>
+				}
+				else
+				{
+					// No matter the state, power off and record as such
+					sg_eState = ESTATE_POWER_OFF;
+ 1e0:	85 e0       	ldi	r24, 0x05	; 5
+ 1e2:	80 93 75 00 	sts	0x0075, r24	; 0x800075 <sg_eState>
+ 1e6:	e9 cf       	rjmp	.-46     	; 0x1ba <__stack+0xdb>
+			case ESTATE_MONITOR:
+			{
+				// Here's where we're looking for things to do
+				
+				// If power is on and they're holding the power button down, do a forced shutoff.
+				if ((sg_bPowerOverrideHeld) &&
+ 1e8:	80 91 6e 00 	lds	r24, 0x006E	; 0x80006e <sg_bPowerOverrideHeld>
+ 1ec:	88 23       	and	r24, r24
+ 1ee:	29 f0       	breq	.+10     	; 0x1fa <__stack+0x11b>
+ 1f0:	11 23       	and	r17, r17
+ 1f2:	19 f0       	breq	.+6      	; 0x1fa <__stack+0x11b>
+					(bPowerOn))
+				{
+					sg_bPowerRequest = true;
+ 1f4:	91 e0       	ldi	r25, 0x01	; 1
+ 1f6:	90 93 6f 00 	sts	0x006F, r25	; 0x80006f <sg_bPowerRequest>
+				}
+				
+				// If they're pressing the power button and power is currently off, turn power on
+				if (sg_bPowerRequest)
+ 1fa:	90 91 6f 00 	lds	r25, 0x006F	; 0x80006f <sg_bPowerRequest>
+ 1fe:	99 23       	and	r25, r25
+ 200:	11 f1       	breq	.+68     	; 0x246 <__stack+0x167>
+				{
+					// If power is off, turn power on
+					if (false == bPowerOn)
+ 202:	11 11       	cpse	r17, r1
+ 204:	04 c0       	rjmp	.+8      	; 0x20e <__stack+0x12f>
+					{
+						// Power is off. Turn it on.
+						sg_eState = ESTATE_POWER_ON;
+ 206:	82 e0       	ldi	r24, 0x02	; 2
+ 208:	80 93 75 00 	sts	0x0075, r24	; 0x800075 <sg_eState>
+ 20c:	1a c0       	rjmp	.+52     	; 0x242 <__stack+0x163>
+					}
+					else
+					{
+						// We're doing a power off, but what kind? If it's not a coordinated shutdown, then
+						// just power off
+						if ((sg_bCoordinatedShutdownMode) &&
+ 20e:	90 91 6c 00 	lds	r25, 0x006C	; 0x80006c <sg_bCoordinatedShutdownMode>
+ 212:	99 23       	and	r25, r25
+ 214:	81 f0       	breq	.+32     	; 0x236 <__stack+0x157>
+ 216:	81 11       	cpse	r24, r1
+ 218:	0e c0       	rjmp	.+28     	; 0x236 <__stack+0x157>
+							(false == sg_bPowerOverrideHeld))
+						{
+							// Assert the power grant/request signal
+							PWRGR_REQ_SET(true);
+ 21a:	f8 94       	cli
+ 21c:	88 b3       	in	r24, 0x18	; 24
+ 21e:	84 60       	ori	r24, 0x04	; 4
+ 220:	88 bb       	out	0x18, r24	; 24
+ 222:	87 b3       	in	r24, 0x17	; 23
+ 224:	84 60       	ori	r24, 0x04	; 4
+ 226:	87 bb       	out	0x17, r24	; 23
+ 228:	78 94       	sei
+							
+							// Now make sure the pulse lasts long enough
+							u16Timestamp = TimerReadTicks();
+ 22a:	61 d2       	rcall	.+1218   	; 0x6ee <TimerReadTicks>
+ 22c:	ec 01       	movw	r28, r24
+							sg_eState = ESTATE_WAIT_RESET_DEASSERT;
+ 22e:	84 e0       	ldi	r24, 0x04	; 4
+ 230:	80 93 75 00 	sts	0x0075, r24	; 0x800075 <sg_eState>
+ 234:	03 c0       	rjmp	.+6      	; 0x23c <__stack+0x15d>
+						}
+						else
+						{
+							// Shut things off
+							sg_eState = ESTATE_POWER_OFF;
+ 236:	85 e0       	ldi	r24, 0x05	; 5
+ 238:	80 93 75 00 	sts	0x0075, r24	; 0x800075 <sg_eState>
+						}
+						
+						EEPROMWrite(POWER_STATE_RETENTION_ADDRESS,
+ 23c:	6b ee       	ldi	r22, 0xEB	; 235
+ 23e:	80 e0       	ldi	r24, 0x00	; 0
+ 240:	30 d2       	rcall	.+1120   	; 0x6a2 <EEPROMWrite>
+									POWER_STATE_OFF);
+					}
+					
+					// Clear the fact that we've caught a power request
+					sg_bPowerRequest = false;
+ 242:	10 92 6f 00 	sts	0x006F, r1	; 0x80006f <sg_bPowerRequest>
+				}
+
+				// If we've released reset and power is on, then deassert after the reset pulse time
+				if (sg_bResetRequest)
+ 246:	80 91 6d 00 	lds	r24, 0x006D	; 0x80006d <sg_bResetRequest>
+ 24a:	88 23       	and	r24, r24
+ 24c:	09 f4       	brne	.+2      	; 0x250 <__stack+0x171>
+ 24e:	b5 cf       	rjmp	.-150    	; 0x1ba <__stack+0xdb>
+				{
+					// Only pay attention to it if power is on
+					if (bPowerOn)
+ 250:	11 23       	and	r17, r17
+ 252:	69 f0       	breq	.+26     	; 0x26e <__stack+0x18f>
+					{
+						// Assert reset
+						RESET_SET(true);
+ 254:	f8 94       	cli
+ 256:	8b b3       	in	r24, 0x1b	; 27
+ 258:	87 7f       	andi	r24, 0xF7	; 247
+ 25a:	8b bb       	out	0x1b, r24	; 27
+ 25c:	8a b3       	in	r24, 0x1a	; 26
+ 25e:	88 60       	ori	r24, 0x08	; 8
+ 260:	8a bb       	out	0x1a, r24	; 26
+ 262:	78 94       	sei
+										
+						// We've released a reset button! Let's delay, then come back to monitor.
+						u16Timestamp = TimerReadTicks();
+ 264:	44 d2       	rcall	.+1160   	; 0x6ee <TimerReadTicks>
+ 266:	ec 01       	movw	r28, r24
+						sg_eState = ESTATE_WAIT_RESET_DEASSERT;
+ 268:	84 e0       	ldi	r24, 0x04	; 4
+ 26a:	80 93 75 00 	sts	0x0075, r24	; 0x800075 <sg_eState>
+					}
+					
+					// We always clear the reset button release state
+					sg_bResetRequest = false;
+ 26e:	10 92 6d 00 	sts	0x006D, r1	; 0x80006d <sg_bResetRequest>
+ 272:	a3 cf       	rjmp	.-186    	; 0x1ba <__stack+0xdb>
+			
+			case ESTATE_POWER_ON:
+			{
+				// We're powering on! 
+
+				IRQ_PWR_OK_DISABLE();		// Shut off PWR_OK interrupts
+ 274:	8b b7       	in	r24, 0x3b	; 59
+ 276:	8f 7e       	andi	r24, 0xEF	; 239
+ 278:	8b bf       	out	0x3b, r24	; 59
+								
+				// Set the power LED that we're powering up
+				AlertSetState(EALERT_POWERING_UP);
+ 27a:	81 e0       	ldi	r24, 0x01	; 1
+ 27c:	e5 d1       	rcall	.+970    	; 0x648 <AlertSetState>
+				
+				// Assert reset
+				RESET_SET(true);
+ 27e:	f8 94       	cli
+ 280:	8b b3       	in	r24, 0x1b	; 27
+ 282:	87 7f       	andi	r24, 0xF7	; 247
+ 284:	8b bb       	out	0x1b, r24	; 27
+ 286:	8a b3       	in	r24, 0x1a	; 26
+ 288:	88 60       	ori	r24, 0x08	; 8
+ 28a:	8a bb       	out	0x1a, r24	; 26
+ 28c:	78 94       	sei
+				
+				// Turn PSON
+				PSON_SET(true);
+ 28e:	f8 94       	cli
+ 290:	88 b3       	in	r24, 0x18	; 24
+ 292:	8e 7f       	andi	r24, 0xFE	; 254
+ 294:	88 bb       	out	0x18, r24	; 24
+ 296:	78 94       	sei
+				
+				// Sample our timestamp
+				u16Timestamp = TimerReadTicks();
+ 298:	2a d2       	rcall	.+1108   	; 0x6ee <TimerReadTicks>
+ 29a:	ec 01       	movw	r28, r24
+				
+				// It's not a coordinated shutdown if we're powering up
+				sg_bCoordinatedShutdownMode = false;
+ 29c:	10 92 6c 00 	sts	0x006C, r1	; 0x80006c <sg_bCoordinatedShutdownMode>
+				
+				// Now we wait for PWROK
+				sg_eState = ESTATE_WAIT_PWROK; 				
+ 2a0:	83 e0       	ldi	r24, 0x03	; 3
+ 2a2:	80 93 75 00 	sts	0x0075, r24	; 0x800075 <sg_eState>
+				break;
+ 2a6:	89 cf       	rjmp	.-238    	; 0x1ba <__stack+0xdb>
+			}
+			
+			case ESTATE_WAIT_PWROK:
+			{
+				// Waiting for a power OK signal after being powered on
+				if (PWR_OK())
+ 2a8:	89 b3       	in	r24, 0x19	; 25
+ 2aa:	29 b3       	in	r18, 0x19	; 25
+ 2ac:	90 e0       	ldi	r25, 0x00	; 0
+ 2ae:	02 c0       	rjmp	.+4      	; 0x2b4 <__stack+0x1d5>
+ 2b0:	95 95       	asr	r25
+ 2b2:	87 95       	ror	r24
+ 2b4:	2a 95       	dec	r18
+ 2b6:	e2 f7       	brpl	.-8      	; 0x2b0 <__stack+0x1d1>
+ 2b8:	80 ff       	sbrs	r24, 0
+ 2ba:	13 c0       	rjmp	.+38     	; 0x2e2 <__stack+0x203>
+				{
+					// We have power OK! Deassert reset and change states
+
+					// Deassert reset
+					RESET_SET(false);
+ 2bc:	f8 94       	cli
+ 2be:	8a b3       	in	r24, 0x1a	; 26
+ 2c0:	87 7f       	andi	r24, 0xF7	; 247
+ 2c2:	8a bb       	out	0x1a, r24	; 26
+ 2c4:	8b b3       	in	r24, 0x1b	; 27
+ 2c6:	88 60       	ori	r24, 0x08	; 8
+ 2c8:	8b bb       	out	0x1b, r24	; 27
+ 2ca:	78 94       	sei
+					
+					// Sample our timestamp
+					u16Timestamp = TimerReadTicks();
+ 2cc:	10 d2       	rcall	.+1056   	; 0x6ee <TimerReadTicks>
+ 2ce:	ec 01       	movw	r28, r24
+					
+					// And jump to reset
+					sg_eState = ESTATE_WAIT_RESET_DEASSERT;
+ 2d0:	84 e0       	ldi	r24, 0x04	; 4
+ 2d2:	80 93 75 00 	sts	0x0075, r24	; 0x800075 <sg_eState>
+
+					// Write the fact that we're powered up
+					EEPROMWrite(POWER_STATE_RETENTION_ADDRESS,
+ 2d6:	6c e4       	ldi	r22, 0x4C	; 76
+ 2d8:	80 e0       	ldi	r24, 0x00	; 0
+ 2da:	e3 d1       	rcall	.+966    	; 0x6a2 <EEPROMWrite>
+								POWER_STATE_ON);
+								
+					// Set the LED state accordingly
+					AlertSetState(EALERT_ON);
+ 2dc:	84 e0       	ldi	r24, 0x04	; 4
+ 2de:	b4 d1       	rcall	.+872    	; 0x648 <AlertSetState>
+ 2e0:	6c cf       	rjmp	.-296    	; 0x1ba <__stack+0xdb>
+				}
+				else
+				if ((TimerReadTicks() - u16Timestamp) >= (PSON_TO_PWROK / TIMER_TICK_MS))
+ 2e2:	05 d2       	rcall	.+1034   	; 0x6ee <TimerReadTicks>
+ 2e4:	8c 1b       	sub	r24, r28
+ 2e6:	9d 0b       	sbc	r25, r29
+ 2e8:	88 3c       	cpi	r24, 0xC8	; 200
+ 2ea:	91 05       	cpc	r25, r1
+ 2ec:	08 f4       	brcc	.+2      	; 0x2f0 <__stack+0x211>
+ 2ee:	65 cf       	rjmp	.-310    	; 0x1ba <__stack+0xdb>
+				{
+					// Fault condition
+					
+					// Force a power off condition
+					sg_eState = ESTATE_POWER_OFF;
+ 2f0:	85 e0       	ldi	r24, 0x05	; 5
+ 2f2:	80 93 75 00 	sts	0x0075, r24	; 0x800075 <sg_eState>
+
+					// Indicate a power fault/failure
+					sg_bPowerFault = true;
+ 2f6:	81 e0       	ldi	r24, 0x01	; 1
+ 2f8:	80 93 6b 00 	sts	0x006B, r24	; 0x80006b <sg_bPowerFault>
+ 2fc:	5e cf       	rjmp	.-324    	; 0x1ba <__stack+0xdb>
+			
+			case ESTATE_WAIT_RESET_DEASSERT:
+			{
+				// If we've held reset long enough, deassert it and consider ourselves
+				// powered on
+				if ((TimerReadTicks() - u16Timestamp) >= (PWROK_TO_RESET / TIMER_TICK_MS))
+ 2fe:	f7 d1       	rcall	.+1006   	; 0x6ee <TimerReadTicks>
+ 300:	8c 1b       	sub	r24, r28
+ 302:	9d 0b       	sbc	r25, r29
+ 304:	0f 97       	sbiw	r24, 0x0f	; 15
+ 306:	08 f4       	brcc	.+2      	; 0x30a <__stack+0x22b>
+ 308:	58 cf       	rjmp	.-336    	; 0x1ba <__stack+0xdb>
+				{
+					// We are powered up now. Let's make sure the EEPROM isn't busy
+					if (EEPROMBusy()) 
+ 30a:	ff d1       	rcall	.+1022   	; 0x70a <EEPROMBusy>
+ 30c:	81 11       	cpse	r24, r1
+ 30e:	55 cf       	rjmp	.-342    	; 0x1ba <__stack+0xdb>
+					{
+						// Fall through
+					}
+					else
+					{
+						sg_eState = ESTATE_MONITOR;
+ 310:	81 e0       	ldi	r24, 0x01	; 1
+ 312:	80 93 75 00 	sts	0x0075, r24	; 0x800075 <sg_eState>
+						
+						// Indicate we're powered on
+						bPowerOn = true;
+						
+						// Configure the INT0 interrupt so we catch power grant/requests
+						MCUCR |= 1 << ISC01;		// Configure INT0 to interrupt on falling edge of INT0 pin
+ 316:	85 b7       	in	r24, 0x35	; 53
+ 318:	82 60       	ori	r24, 0x02	; 2
+ 31a:	85 bf       	out	0x35, r24	; 53
+						MCUCR &= ~(1 << ISC00);		// .. interrupt at any logical change at INT0
+ 31c:	85 b7       	in	r24, 0x35	; 53
+ 31e:	8e 7f       	andi	r24, 0xFE	; 254
+ 320:	85 bf       	out	0x35, r24	; 53
+						
+						// Now PCINT0 to catch PWR_OK on PCINT7
+						PCMSK0 |= (1 << PCINT7_BIT);
+ 322:	82 b3       	in	r24, 0x12	; 18
+ 324:	80 68       	ori	r24, 0x80	; 128
+ 326:	82 bb       	out	0x12, r24	; 18
+						PCMSK1 |= (1 << PCINT10_BIT);
+ 328:	80 b5       	in	r24, 0x20	; 32
+ 32a:	84 60       	ori	r24, 0x04	; 4
+ 32c:	80 bd       	out	0x20, r24	; 32
+						IRQ_PWR_OK_ENABLE();
+ 32e:	8b b7       	in	r24, 0x3b	; 59
+ 330:	80 61       	ori	r24, 0x10	; 16
+ 332:	8b bf       	out	0x3b, r24	; 59
+						
+						// Deassert reset
+						RESET_SET(false);
+ 334:	f8 94       	cli
+ 336:	8a b3       	in	r24, 0x1a	; 26
+ 338:	87 7f       	andi	r24, 0xF7	; 247
+ 33a:	8a bb       	out	0x1a, r24	; 26
+ 33c:	8b b3       	in	r24, 0x1b	; 27
+ 33e:	88 60       	ori	r24, 0x08	; 8
+ 340:	8b bb       	out	0x1b, r24	; 27
+ 342:	78 94       	sei
+					else
+					{
+						sg_eState = ESTATE_MONITOR;
+						
+						// Indicate we're powered on
+						bPowerOn = true;
+ 344:	11 e0       	ldi	r17, 0x01	; 1
+ 346:	39 cf       	rjmp	.-398    	; 0x1ba <__stack+0xdb>
+				break;
+			}
+			
+			case ESTATE_POWER_OFF:
+			{
+				IRQ_PWR_OK_DISABLE();		// Shut off PWR_OK interrupts
+ 348:	8b b7       	in	r24, 0x3b	; 59
+ 34a:	8f 7e       	andi	r24, 0xEF	; 239
+ 34c:	8b bf       	out	0x3b, r24	; 59
+				
+				// Assert reset
+				RESET_SET(true);
+ 34e:	f8 94       	cli
+ 350:	8b b3       	in	r24, 0x1b	; 27
+ 352:	87 7f       	andi	r24, 0xF7	; 247
+ 354:	8b bb       	out	0x1b, r24	; 27
+ 356:	8a b3       	in	r24, 0x1a	; 26
+ 358:	88 60       	ori	r24, 0x08	; 8
+ 35a:	8a bb       	out	0x1a, r24	; 26
+ 35c:	78 94       	sei
+				
+				// Deassert PWRON
+				PSON_SET(false);
+ 35e:	f8 94       	cli
+ 360:	88 b3       	in	r24, 0x18	; 24
+ 362:	81 60       	ori	r24, 0x01	; 1
+ 364:	88 bb       	out	0x18, r24	; 24
+ 366:	78 94       	sei
+
+				// Release the power/grant request				
+				PWRGR_REQ_SET(false);
+ 368:	f8 94       	cli
+ 36a:	87 b3       	in	r24, 0x17	; 23
+ 36c:	8b 7f       	andi	r24, 0xFB	; 251
+ 36e:	87 bb       	out	0x17, r24	; 23
+ 370:	88 b3       	in	r24, 0x18	; 24
+ 372:	8b 7f       	andi	r24, 0xFB	; 251
+ 374:	88 bb       	out	0x18, r24	; 24
+ 376:	78 94       	sei
+	
+				// Wait for PWROK to go away
+				if (PWR_OK())				
+ 378:	89 b3       	in	r24, 0x19	; 25
+ 37a:	29 b3       	in	r18, 0x19	; 25
+ 37c:	90 e0       	ldi	r25, 0x00	; 0
+ 37e:	02 c0       	rjmp	.+4      	; 0x384 <__stack+0x2a5>
+ 380:	95 95       	asr	r25
+ 382:	87 95       	ror	r24
+ 384:	2a 95       	dec	r18
+ 386:	e2 f7       	brpl	.-8      	; 0x380 <__stack+0x2a1>
+ 388:	80 fd       	sbrc	r24, 0
+ 38a:	17 cf       	rjmp	.-466    	; 0x1ba <__stack+0xdb>
+				{
+					// Keep waiting
+				}
+				else
+				// Wait until the EEPROM isn't busy
+				if (EEPROMBusy())
+ 38c:	be d1       	rcall	.+892    	; 0x70a <EEPROMBusy>
+ 38e:	81 11       	cpse	r24, r1
+ 390:	14 cf       	rjmp	.-472    	; 0x1ba <__stack+0xdb>
+					// Keep looping
+				}
+				else
+				{
+					// Indicate power is now shut off
+					sg_eState = ESTATE_MONITOR;
+ 392:	81 e0       	ldi	r24, 0x01	; 1
+ 394:	80 93 75 00 	sts	0x0075, r24	; 0x800075 <sg_eState>
+					
+					// Indicate we're powered off
+					bPowerOn = false;
+					
+					// Clear any pending activities
+					sg_bPowerRequest = false;
+ 398:	10 92 6f 00 	sts	0x006F, r1	; 0x80006f <sg_bPowerRequest>
+					sg_bPowerOverrideHeld = false; 
+ 39c:	10 92 6e 00 	sts	0x006E, r1	; 0x80006e <sg_bPowerOverrideHeld>
+					sg_bCoordinatedShutdownMode = false;
+ 3a0:	10 92 6c 00 	sts	0x006C, r1	; 0x80006c <sg_bCoordinatedShutdownMode>
+					
+					if (sg_bPowerFault)
+ 3a4:	80 91 6b 00 	lds	r24, 0x006B	; 0x80006b <sg_bPowerFault>
+ 3a8:	88 23       	and	r24, r24
+ 3aa:	31 f0       	breq	.+12     	; 0x3b8 <__stack+0x2d9>
+					{
+						sg_bPowerFault = false;
+ 3ac:	10 92 6b 00 	sts	0x006B, r1	; 0x80006b <sg_bPowerFault>
+						
+						// Indicate fault state
+						AlertSetState(EALERT_POWER_FAILURE);
+ 3b0:	82 e0       	ldi	r24, 0x02	; 2
+ 3b2:	4a d1       	rcall	.+660    	; 0x648 <AlertSetState>
+				{
+					// Indicate power is now shut off
+					sg_eState = ESTATE_MONITOR;
+					
+					// Indicate we're powered off
+					bPowerOn = false;
+ 3b4:	10 e0       	ldi	r17, 0x00	; 0
+ 3b6:	01 cf       	rjmp	.-510    	; 0x1ba <__stack+0xdb>
+						AlertSetState(EALERT_POWER_FAILURE);
+					}
+					else
+					{
+						// Set the LED state accordingly
+						AlertSetState(EALERT_OFF);
+ 3b8:	80 e0       	ldi	r24, 0x00	; 0
+ 3ba:	46 d1       	rcall	.+652    	; 0x648 <AlertSetState>
+				{
+					// Indicate power is now shut off
+					sg_eState = ESTATE_MONITOR;
+					
+					// Indicate we're powered off
+					bPowerOn = false;
+ 3bc:	10 e0       	ldi	r17, 0x00	; 0
+ 3be:	fd ce       	rjmp	.-518    	; 0x1ba <__stack+0xdb>
+			}
+			
+			case ESTATE_WAIT_REQUEST_TIME:
+			{
+				// Wait until we there's enough time that has passed for the power request
+				if ((TimerReadTicks() - u16Timestamp) >= (PWR_RQ_POWER_HOST / TIMER_TICK_MS))
+ 3c0:	96 d1       	rcall	.+812    	; 0x6ee <TimerReadTicks>
+ 3c2:	8c 1b       	sub	r24, r28
+ 3c4:	9d 0b       	sbc	r25, r29
+ 3c6:	05 97       	sbiw	r24, 0x05	; 5
+ 3c8:	08 f4       	brcc	.+2      	; 0x3cc <__stack+0x2ed>
+ 3ca:	f7 ce       	rjmp	.-530    	; 0x1ba <__stack+0xdb>
+				{
+					// Deassert it and go back to monitoring
+					PWRGR_REQ_SET(false);
+ 3cc:	f8 94       	cli
+ 3ce:	87 b3       	in	r24, 0x17	; 23
+ 3d0:	8b 7f       	andi	r24, 0xFB	; 251
+ 3d2:	87 bb       	out	0x17, r24	; 23
+ 3d4:	88 b3       	in	r24, 0x18	; 24
+ 3d6:	8b 7f       	andi	r24, 0xFB	; 251
+ 3d8:	88 bb       	out	0x18, r24	; 24
+ 3da:	78 94       	sei
+
+					sg_eState = ESTATE_MONITOR;
+ 3dc:	81 e0       	ldi	r24, 0x01	; 1
+ 3de:	80 93 75 00 	sts	0x0075, r24	; 0x800075 <sg_eState>
+ 3e2:	eb ce       	rjmp	.-554    	; 0x1ba <__stack+0xdb>
+ 3e4:	ff cf       	rjmp	.-2      	; 0x3e4 <__stack+0x305>
+
+Disassembly of section .text.libgcc:
+
+000006de <__xload_2>:
+ 6de:	57 fd       	sbrc	r21, 7
+ 6e0:	03 c0       	rjmp	.+6      	; 0x6e8 <__xload_2+0xa>
+ 6e2:	65 91       	lpm	r22, Z+
+ 6e4:	75 91       	lpm	r23, Z+
+ 6e6:	08 95       	ret
+ 6e8:	61 91       	ld	r22, Z+
+ 6ea:	71 91       	ld	r23, Z+
+ 6ec:	08 95       	ret
+
+Disassembly of section .text.libgcc:
+
+000006ba <__xload_3>:
+ 6ba:	57 fd       	sbrc	r21, 7
+ 6bc:	04 c0       	rjmp	.+8      	; 0x6c6 <__xload_3+0xc>
+ 6be:	65 91       	lpm	r22, Z+
+ 6c0:	75 91       	lpm	r23, Z+
+ 6c2:	85 91       	lpm	r24, Z+
+ 6c4:	08 95       	ret
+ 6c6:	61 91       	ld	r22, Z+
+ 6c8:	71 91       	ld	r23, Z+
+ 6ca:	81 91       	ld	r24, Z+
+ 6cc:	08 95       	ret
+
+Disassembly of section .text.__dummy_fini:
+
+00000718 <_fini>:
+ 718:	08 95       	ret
+
+Disassembly of section .text.__dummy_funcs_on_exit:
+
+0000071a <__funcs_on_exit>:
+ 71a:	08 95       	ret
+
+Disassembly of section .text.__dummy_simulator_exit:
+
+0000071c <__simulator_exit>:
+ 71c:	08 95       	ret
+
+Disassembly of section .text.exit:
+
+000006fc <exit>:
+ 6fc:	ec 01       	movw	r28, r24
+ 6fe:	0d d0       	rcall	.+26     	; 0x71a <__funcs_on_exit>
+ 700:	0b d0       	rcall	.+22     	; 0x718 <_fini>
+ 702:	ce 01       	movw	r24, r28
+ 704:	0b d0       	rcall	.+22     	; 0x71c <__simulator_exit>
+ 706:	ce 01       	movw	r24, r28
+ 708:	0a d0       	rcall	.+20     	; 0x71e <_Exit>
+
+Disassembly of section .text._Exit:
+
+0000071e <_Exit>:
+ 71e:	af dc       	rcall	.-1698   	; 0x7e <_exit>

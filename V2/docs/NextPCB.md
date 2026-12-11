@@ -1,6 +1,6 @@
 # Roscoe V4: the FPGA board
 
-**Version 1.15, 29 Nov 2026.** The revision history is at the end.
+**Version 1.17, 10 Dec 2026.** The revision history is at the end.
 
 V4 is the next main board, and the first with the FPGA. It is V3 with the three ATF1508 CPLDs and the PTC replaced by an Alchitry Au V2 FPGA module on a Br Wide breakout, plus every board fix collected since V2. Use this document to turn the V3 schematic into V4: what to delete, what to add, every new connection by pin number, and what changes on the nets that stay.
 
@@ -539,7 +539,7 @@ These are V4's fixes from before the FPGA: [TheoryOfOperations.md](TheoryOfOpera
 | 68030 `/CDIS` (PGA H12), `/MMUDIS` (PGA F13) | to VCC | 10K pull-ups | R63 and R62 in V3 | CS0 0.1 |
 | 68030 `/CBACK` (PGA J1) | to VCC | 10K pull-up | R70 in V3; U_CPU now drives it | CS0 0.1a |
 | RTC `/IRQ` (`vINT1A`, U33 pin 19) | to VCC | 10K pull-up | R64 in V3 | CS0 0.2 |
-| Reset button (`PWR_RSTBUTTON`: U66, J17 pin 1, U65 pin 12) | next to U65 | 10K pull-up and the filter capacitor (100 nF to 1 uF), both to **`5VALWAYSON`**, U65's supply, not VCC (below the table) | C21, 1 uF to `5VALWAYSON`; no pull-up yet | CS0 0.3 |
+| Reset button (`PWR_RSTBUTTON`: U66, J17 pin 1, U65 pin 12) | next to U65 | 10K pull-up to **`5VALWAYSON`**, U65's supply, not VCC. A filter capacitor, if any, goes to **GND**, not `5VALWAYSON` (corrected 10 Dec 2026; below the table) | C21, 1 uF to `5VALWAYSON`; no pull-up yet | CS0 0.3 |
 | Power button (`POWERBTN_BT`: U67, J18 pin 1, U65 pin 13) | next to U65 | 10K pull-up to **`5VALWAYSON`**, as for the reset button | none: only U65's internal pull-up | added 27 Nov 2026: like the reset line, it runs out to a front-panel cable (J18) |
 | `nCPU_DSACK0/1` | R51, R52 | **1K** (V2 says 10K) | 1K | TheoryOfOperations 4.5 |
 | `nEXP_ACK` (connector A26) | R10 | **1K** | 1K (P2) | changes.md 1.5 |
@@ -558,7 +558,9 @@ These are V4's fixes from before the FPGA: [TheoryOfOperations.md](TheoryOfOpera
 
 The DRAM resistors and capacitors are in Section 5, and the FPGA's in Section 4.7.
 
-**Reset-button rail (corrected 2026-11-22).** U65 runs from `5VALWAYSON` (+5VSB), and VCC is off in standby. A pull-up to VCC would hold the button line low in standby, which reads as a press. A capacitor to VCC drags the line low each time the main supply switches off, and pushes it above U65's supply, through U65's clamp diode, each time it switches on. So both parts go to `5VALWAYSON`, and the power button's pull-up does too.
+**Reset-button rail (corrected 2026-11-22, and again 2026-12-10).** U65 runs from `5VALWAYSON` (+5VSB), and VCC is off in standby. A pull-up to VCC would hold the button line low in standby, which reads as a press. A capacitor to VCC drags the line low each time the main supply switches off, and pushes it above U65's supply, through U65's clamp diode, each time it switches on. So the pull-up goes to `5VALWAYSON`, and the power button's pull-up does too.
+* **The capacitor goes to GND (2026-12-10).** This section first put it on `5VALWAYSON` as well, and V4 was built that way (C21). With the button up it holds no charge, and each press connects it across U65's supply, which has only C66 (0.1 uF). The supply dips to well under a volt, U65 resets, and main power goes off.
+* Found building V4: [HowToBuild.md](HowToBuild.md) leaves C21 out, and [SchematicFixes.md](SchematicFixes.md) 4 has the fix. U65 debounces both buttons itself (150 ms), so 0.1 uF to GND is plenty, and none works too.
 
 Keep the two spare 10K pull-ups R44/R45 on header J23. They made the CS0 rework easy.
 
@@ -630,7 +632,7 @@ Address, data, R/W, SIZ, the clock, reset, power and grounds stay as they are (F
   * Still to write: the SRAM's synchronous cycles and bursts, and the new PTC (FPGA doc section 15, item 2).
   * `roscoe_timing.xdc` still models two address-mux sets (`socks_addr` = 2). Set for one set, its worst-case column and row checks fail (Section 5), and Vivado then pads RAS's route trying to meet the row's hold check, so it was left at 2 until the layout settled. It has now settled on one set (V4Final), so there's a choice to make, and discuss before the HDL changes. Either keep one wait state, which like V3 should work but misses the data sheets' worst case, and test it on the boards. Or add the second wait state in `dramctrl.v` and set the timing file for one set.
 * **IOCTRL:** `fpga/ioctrl/IOCTRL_REV1.PLD`, checked by `fpga/ioctrl/check-ioctrl.ps1`, which also writes the JED. Program it through J11, with J25 fitted (Section 4.6).
-* **U65, the ATtiny24A power controller:** `firmware/PowerControlModule/main.c`, as on V3. Before programming V4's, fix or check `PWR_OK()` at main.c line 150. It tests `1 << PWR_OK_PIN` (the PINA register) instead of `1 << PWR_OK_BIT`, so as written it reads false whenever PWR_OK is high ([PowerSupply.md](PowerSupply.md) Section 11).
+* **U65, the ATtiny24A power controller:** `firmware/PowerControlModule/main.c`, the build V3 runs. Its `PWR_OK()` at line 150 shifts by the PINA register instead of bit 7. But as XC8 compiles it, it reads "PWR_OK high and the power button released", so it works unless the button is held for about 2 s at switch-on ([HowToBuild.md](HowToBuild.md) 1.4).
 * **The BIOS, for the swapped IDE byte lanes (Section 6).** A V3 BIOS reads the wrong byte lane on V4, so it won't find the drives until this changes.
   * Sector and IDENTIFY data now arrive in a PC's byte order, so the per-word swap goes. TheoryOfOperations 12.3 describes V3's order.
   * The 8-bit task-file registers are now on D31-D24, the even byte. The IDE window (0x4000_0000-0x4000_03FF) is a 16-bit port in `busctrl.v`, so read and write each register at its even byte address, where V3 used the odd one. DA0-DA2 are CPU_A5-A7, so the registers sit 0x20 apart.
@@ -688,3 +690,5 @@ Bump the version with every change to this document, and add a row.
 | 1.13 | 29 Nov 2026 | **Matched to V4Final, the schematic the board was ordered from.** Its signals are V4j's. It drops eight 0.1 uF, among them C26 (3V3_ATX) and C112 (+3V3_FPGA); see PCBtodo 3. The board has one set of address muxes and none of the optional parts: no second mux set, no DRAM data arrays, no IDE DA0-DA2 resistors, and only the four required IOCTRL pull-ups. Sections 1, 5 and 7.2 say so. **Section 10:** with one set settled, the DRAM timing is a choice to make: keep one wait state and test, or add a second. **Section 12** is now "For a later board", and adds the IDE byte order. |
 | 1.14 | 29 Nov 2026 | **IDE byte lanes swapped on V4 (Jeff).** V4Final, re-exported at 7:30 PM, puts DD0-DD7 on CPU_D24-D31 and DD8-DD15 on CPU_D16-D23 (Section 6). The BIOS must change to match (Section 10), and the item leaves Section 12. The board was rerouted and its Gerbers rebuilt (introduction); every pad is where it was. |
 | 1.15 | 29 Nov 2026 | Section 10 points to the new [V3ToV4.md](V3ToV4.md), which lists every change software sees between V3 and V4. |
+| 1.16 | 10 Dec 2026 | **Section 10, U65's firmware:** `PWR_OK()` at main.c line 150 works as XC8 compiles it, as V3 shows. The note no longer says to fix it before programming V4's ATtiny (HowToBuild 1.4). |
+| 1.17 | 10 Dec 2026 | **Section 7.1, the reset button's capacitor:** it goes to GND, not `5VALWAYSON`. On `5VALWAYSON` (V4's C21), each press pulled U65's supply down and turned main power off (found building V4; HowToBuild 1.1, SchematicFixes 4). The pull-ups stay on `5VALWAYSON`. |

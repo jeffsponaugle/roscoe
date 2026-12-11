@@ -193,7 +193,7 @@ The OV turn-off is about 1 ms, slower than the TPS25983's. That's fine for a sup
 
 ## 11 Firmware notes (nothing changed)
 
-* **[main.c:150](../firmware/PowerControlModule/main.c#L150):** `PWR_OK()` tests `1 << PWR_OK_PIN` (the PINA register's value) instead of `1 << PWR_OK_BIT`. As written it reads false whenever PWR_OK is high, so a build of this copy would give up after 2 s and turn the supply off. The ATtiny on the V3 board must hold a different build. Check before programming V4's.
+* **[main.c:150](../firmware/PowerControlModule/main.c#L150):** `PWR_OK()` tests `1 << PWR_OK_PIN` (the PINA register's value) instead of `1 << PWR_OK_BIT`. As XC8 compiles it, it reads "PWR_OK high and the power button released", so it works, as V3 shows ([HowToBuild.md](HowToBuild.md) 1.4). It only matters if the button is held for about 2 s at switch-on. With the eFuse PGs on PWR_OK, the behaviour is the same.
 * **[main.c:722](../firmware/PowerControlModule/main.c#L722):** reset is released as soon as PWR_OK rises. PWROK_TO_RESET's 150 ms only delays the switch to monitoring, though the comment at [main.c:41](../firmware/PowerControlModule/main.c#L41) describes a 150 ms hold. It's harmless on V4, because IOCTRL holds reset until the FPGA's DONE (Section 7).
 * **U65 pin 11 (PA2):** the firmware's power-LED output is unconnected on V4j. Its power-up blink and its fault pattern after a trip aren't visible. Before wiring an LED there, note that `LED_POWER_SET` never drives the pin low: it switches between driven high and input with pull-up.
 
@@ -215,7 +215,7 @@ The V4 board takes +5V and 3V3 from U64 straight into its planes, so the circuit
 
 1. Keep J33, or fit a fixed 7.5 A?
 2. Is 3 A right for 3.3 V? It carries the DRAM-side 74LVC parts, and the SIMMs when J9 is at 3.3 V (well under 1 A on average, NextPCB 5). IMON will show.
-3. Fix [main.c:150](../firmware/PowerControlModule/main.c#L150) before V4's ATtiny is programmed?
+3. Fix [main.c:150](../firmware/PowerControlModule/main.c#L150)? It works as compiled, so this is optional.
 
 ## Sources
 
@@ -232,3 +232,4 @@ The V4 board takes +5V and 3V3 from U64 straight into its planes, so the circuit
 | 1.0 | 29 Nov 2026 | First version: LTC4218 on each rail, PGs into PWR_OK, values for V4j. |
 | 1.1 | 29 Nov 2026 | Adopted (Jeff): in NextPCB v1.11, Section 12, and in PCBtodo Sections 1, 2 and 4. The "adopt it?" question is gone. |
 | 1.2 | 29 Nov 2026 | Not on V4 after all. The board was ordered without it, and Jeff will try it first (NextPCB 1.12), so it's out of PCBtodo again. New Section 12 on trying it; the open questions move to 13. |
+| 1.3 | 10 Dec 2026 | Section 11: main.c line 150 works as XC8 compiles it, so the note no longer says V3 must run a different build. Section 13's question 3 is now optional. |

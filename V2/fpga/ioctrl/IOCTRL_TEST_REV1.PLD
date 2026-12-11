@@ -1,0 +1,266 @@
+Name     IOCTEST;
+PartNo   IOCTEST;
+Date     12/10/2026;
+Revision 1;
+Designer Sponaugle;
+Company  Ratiometric;
+Assembly None;
+Location None;
+Device   f1504isptqfp44;
+
+PROPERTY ATMEL {JTAG = ON};
+PROPERTY ATMEL {TDI_PULLUP = ON};
+PROPERTY ATMEL {TMS_PULLUP = ON};
+PROPERTY ATMEL {PREASSIGN = KEEP};
+PROPERTY ATMEL {pin_keep OFF};
+
+//      VERSION 1 - Bring-up test for U11 on the V4 board (docs/HowToBuild.md, Phase 4).
+//                  This is not IOCTRL. Program IOCTRL_REV1 into U11 once the test passes.
+
+/*
+    A test program for U11, IOCTRL's place on the V4 board. It needs the 16 MHz clock
+    (Y1, U1 and R150), R47, and the parts fitted with U11. The Au can be off the board,
+    or on it and held blank by J8's shunt. J25's shunt must be off while it runs: J25
+    holds reset through D15.
+
+    Run it before the memories, the UART, the RTC and the IDE parts go in. It toggles
+    their selects and strobes, and nCPU_RD, the memories' /OE.
+
+    What it does:
+      - Blinks D1, the reset LED, by pulling nSYS_RESET low. It never drives the line
+        high: R47 pulls it up. Reset also clears the latches U7, U9 and U10, so every
+        segment and status LED lights with D1.
+          About once a second (0.95 Hz): every checked input reads as expected.
+          About four times a second (3.8 Hz): at least one does not.
+      - Toggles each of the other 20 outputs at a frequency of its own, from 61 Hz to
+        41.7 kHz, so a meter's Hz range or a scope can check each one where it arrives.
+      - Never drives POWER_CONTROL_OUT. Here it is one of the checked inputs. The power
+        controller (U65) acts on a 20-100 ms pulse on that line, so the test sends none.
+
+    The checked inputs, and what each should read:
+        DEV_CODE0..3        0   R142's pull-downs (the FPGA's pins float while it's blank)
+        FPGA_DONE           0   R143, or the blank FPGA
+        nCPU_AS             1   R145
+        CPU_RW              1   R144
+        POWER_CONTROL_OUT   0   R9 and R46
+    nDEV_EN (44) and nPWR_RESET_SINK (39) are left unused. nDEV_EN's pull-up (R138) goes
+    to +3V3_FPGA, which is off without the Au.
+
+    Frequencies. Counter A counts CPU_CLK, so its bit k runs at 16 MHz / 2^(k+1).
+    Counter B counts every third clock, so its bit k runs at 16 MHz / (3 x 2^(k+1)).
+
+        Lead  Signal             Bit   Frequency
+          2   nIDE1_CSA          A14     488 Hz
+          3   nIDE1_CSB          A15     244 Hz
+          5   nIDE1_BUFFER_EN    A16     122 Hz
+          6   nIDE2_CSA          A17    61.0 Hz
+          8   nIDE2_CSB          A13     977 Hz
+         10   nIDE2_BUFFER_EN    A12    1.95 kHz
+         11   nIDE_RD            A11    3.91 kHz
+         12   nIDE_WR            A10    7.81 kHz
+         13   nRTC_CS            A9    15.63 kHz
+         14   RTC_A_SEL          A8    31.25 kHz
+         15   RTC_D_SEL          B6    41.67 kHz
+         18   nUART_CSA          B7    20.83 kHz
+         19   nUART_CSB          B8    10.42 kHz
+         20   SYS_RESET_POS      B9     5.21 kHz
+         21   nCPU_RD            B10    2.60 kHz
+         22   SPARE22            B11    1.30 kHz   (J14 lead 1)
+         23   nSEVENSEGA_WR      B12     651 Hz
+         25   nSEVENSEGB_WR      B13     326 Hz
+         27   nSTATUSLED_WR      B14     163 Hz
+         31   SPARE31            B15    81.4 Hz    (J14 lead 2)
+         28   nSYS_RESET         the D1 blink: A23 (0.95 Hz) or A21 (3.8 Hz)
+
+    The latch strobes load whatever the floating data bus gives, so between blinks the
+    displays show changing patterns.
+*/
+
+/*  ---------------------------------------------------------------------------------
+    Inputs
+*/
+Pin 37 = CPU_CLK;               // GCLK1: every flip-flop counts its rising edges
+Pin 38 = CPU_RW;                // checked: 1 (R144)
+Pin 40 = FPGA_DONE;             // checked: 0 (R143)
+Pin 33 = nCPU_AS;               // checked: 1 (R145)
+Pin [34,35,42,43] = [DEV_CODE0..3];   // checked: all 0 (R142)
+Pin 30 = POWER_CONTROL_OUT;     // an input in this test, never driven: checked 0 (R9, R46)
+
+/*  ---------------------------------------------------------------------------------
+    Outputs: each is one counter bit
+*/
+Pin 2  = nIDE1_CSA;             // A14    488 Hz
+Pin 3  = nIDE1_CSB;             // A15    244 Hz
+Pin 5  = nIDE1_BUFFER_EN;       // A16    122 Hz
+Pin 6  = nIDE2_CSA;             // A17   61.0 Hz
+Pin 8  = nIDE2_CSB;             // A13    977 Hz
+Pin 10 = nIDE2_BUFFER_EN;       // A12   1.95 kHz
+Pin 11 = nIDE_RD;               // A11   3.91 kHz
+Pin 12 = nIDE_WR;               // A10   7.81 kHz
+Pin 13 = nRTC_CS;               // A9   15.63 kHz
+Pin 14 = RTC_A_SEL;             // A8   31.25 kHz
+Pin 15 = RTC_D_SEL;             // B6   41.67 kHz
+Pin 18 = nUART_CSA;             // B7   20.83 kHz
+Pin 19 = nUART_CSB;             // B8   10.42 kHz
+Pin 20 = SYS_RESET_POS;         // B9    5.21 kHz
+Pin 21 = nCPU_RD;               // B10   2.60 kHz
+Pin 22 = SPARE22;               // B11   1.30 kHz
+Pin 23 = nSEVENSEGA_WR;         // B12    651 Hz
+Pin 25 = nSEVENSEGB_WR;         // B13    326 Hz
+Pin 27 = nSTATUSLED_WR;         // B14    163 Hz
+Pin 28 = nSYS_RESET;            // the D1 blink: pulled low, never driven high
+Pin 31 = SPARE31;               // B15   81.4 Hz
+
+/*  JTAG (ISP through J11): TDI 1, TMS 7, TCK 26, TDO 32.
+    VCC 9, 17, 29, 41. GND 4, 16, 24, 36.  */
+
+PINNODE = [A0..7];              // counter A, low bits
+PINNODE = [A18..23];            // counter A, top bits (the D1 blink)
+PINNODE = [B0..5];              // counter B, low bits
+PINNODE = [P0..1];              // divide-by-3 prescaler for counter B
+PINNODE = OKR;                  // 1 = every checked input reads as expected
+PINNODE = BLINK;                // 1 = pull nSYS_RESET low
+
+/*  ---------------------------------------------------------------------------------
+    Counter A: counts every clock. Bit k toggles when bits 0 to k-1 are all 1.
+    A8 to A17 are outputs; these are their names in the counter.
+*/
+A8  = RTC_A_SEL;
+A9  = nRTC_CS;
+A10 = nIDE_WR;
+A11 = nIDE_RD;
+A12 = nIDE2_BUFFER_EN;
+A13 = nIDE2_CSB;
+A14 = nIDE1_CSA;
+A15 = nIDE1_CSB;
+A16 = nIDE1_BUFFER_EN;
+A17 = nIDE2_CSA;
+
+CA1  = A0;
+CA2  = CA1  & A1;
+CA3  = CA2  & A2;
+CA4  = CA3  & A3;
+CA5  = CA4  & A4;
+CA6  = CA5  & A5;
+CA7  = CA6  & A6;
+CA8  = CA7  & A7;
+CA9  = CA8  & A8;
+CA10 = CA9  & A9;
+CA11 = CA10 & A10;
+CA12 = CA11 & A11;
+CA13 = CA12 & A12;
+CA14 = CA13 & A13;
+CA15 = CA14 & A14;
+CA16 = CA15 & A15;
+CA17 = CA16 & A16;
+CA18 = CA17 & A17;
+CA19 = CA18 & A18;
+CA20 = CA19 & A19;
+CA21 = CA20 & A20;
+CA22 = CA21 & A21;
+CA23 = CA22 & A22;
+
+A0.d  = !A0;
+A1.t  = CA1;
+A2.t  = CA2;
+A3.t  = CA3;
+A4.t  = CA4;
+A5.t  = CA5;
+A6.t  = CA6;
+A7.t  = CA7;
+RTC_A_SEL.t       = CA8;
+nRTC_CS.t         = CA9;
+nIDE_WR.t         = CA10;
+nIDE_RD.t         = CA11;
+nIDE2_BUFFER_EN.t = CA12;
+nIDE2_CSB.t       = CA13;
+nIDE1_CSA.t       = CA14;
+nIDE1_CSB.t       = CA15;
+nIDE1_BUFFER_EN.t = CA16;
+nIDE2_CSA.t       = CA17;
+A18.t = CA18;
+A19.t = CA19;
+A20.t = CA20;
+A21.t = CA21;
+A22.t = CA22;
+A23.t = CA23;
+
+[A0..7].ck   = CPU_CLK;
+[A18..23].ck = CPU_CLK;
+[RTC_A_SEL, nRTC_CS, nIDE_WR, nIDE_RD, nIDE2_BUFFER_EN].ck = CPU_CLK;
+[nIDE2_CSB, nIDE1_CSA, nIDE1_CSB, nIDE1_BUFFER_EN, nIDE2_CSA].ck = CPU_CLK;
+
+/*  ---------------------------------------------------------------------------------
+    Prescaler: P1..0 runs 0, 1, 2, 0, ... and counter B counts on the clock when it is 2.
+    The unused state 3 goes to 2.
+*/
+P0.d = !P0 & !P1;
+P1.d = P0;
+[P0..1].ck = CPU_CLK;
+
+/*  ---------------------------------------------------------------------------------
+    Counter B: counts every third clock. B6 to B15 are outputs.
+*/
+B6  = RTC_D_SEL;
+B7  = nUART_CSA;
+B8  = nUART_CSB;
+B9  = SYS_RESET_POS;
+B10 = nCPU_RD;
+B11 = SPARE22;
+B12 = nSEVENSEGA_WR;
+B13 = nSEVENSEGB_WR;
+B14 = nSTATUSLED_WR;
+B15 = SPARE31;
+
+CB0  = P1;
+CB1  = CB0  & B0;
+CB2  = CB1  & B1;
+CB3  = CB2  & B2;
+CB4  = CB3  & B3;
+CB5  = CB4  & B4;
+CB6  = CB5  & B5;
+CB7  = CB6  & B6;
+CB8  = CB7  & B7;
+CB9  = CB8  & B8;
+CB10 = CB9  & B9;
+CB11 = CB10 & B10;
+CB12 = CB11 & B11;
+CB13 = CB12 & B12;
+CB14 = CB13 & B13;
+CB15 = CB14 & B14;
+
+B0.t  = CB0;
+B1.t  = CB1;
+B2.t  = CB2;
+B3.t  = CB3;
+B4.t  = CB4;
+B5.t  = CB5;
+RTC_D_SEL.t     = CB6;
+nUART_CSA.t     = CB7;
+nUART_CSB.t     = CB8;
+SYS_RESET_POS.t = CB9;
+nCPU_RD.t       = CB10;
+SPARE22.t       = CB11;
+nSEVENSEGA_WR.t = CB12;
+nSEVENSEGB_WR.t = CB13;
+nSTATUSLED_WR.t = CB14;
+SPARE31.t       = CB15;
+
+[B0..5].ck = CPU_CLK;
+[RTC_D_SEL, nUART_CSA, nUART_CSB, SYS_RESET_POS, nCPU_RD].ck = CPU_CLK;
+[SPARE22, nSEVENSEGA_WR, nSEVENSEGB_WR, nSTATUSLED_WR, SPARE31].ck = CPU_CLK;
+
+/*  ---------------------------------------------------------------------------------
+    The D1 blink. OKR samples the checked inputs. BLINK picks the slow bit (A23) when
+    they read as expected, and the fast one (A21) when they don't. nSYS_RESET is
+    pulled low while BLINK is 1, and left to R47 while it is 0.
+*/
+OKR.d    = !DEV_CODE0 & !DEV_CODE1 & !DEV_CODE2 & !DEV_CODE3 & !FPGA_DONE
+         & nCPU_AS & CPU_RW & !POWER_CONTROL_OUT;
+OKR.ck   = CPU_CLK;
+
+BLINK.d  = (OKR & A23) # (!OKR & A21);
+BLINK.ck = CPU_CLK;
+
+nSYS_RESET    = 'b'0;
+nSYS_RESET.oe = BLINK;

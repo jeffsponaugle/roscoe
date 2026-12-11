@@ -1,6 +1,6 @@
 # Roscoe V4: schematic to-do
 
-**What's left after the V4Final review** (`schematic/RoscoeMainboardV4Final`, netlist and PDF exported 29 Nov 2026 at 7:30 PM), checked against [NextPCB.md](NextPCB.md) v1.14. V4Final has V4j's signals, except that the IDE byte lanes are swapped (NextPCB 6), and it drops eight 0.1 uF. Only open items are listed. Tick them off as they're done. **The V4 PCB was ordered on 29 Nov 2026** from V4Final (`RoscoeV4PCBFinal`, Gerbers in `schematic/RoscoeV4PCBFinal_gerber.zip`), with none of the optional parts, so Section 3's layout items can now only be checked on the boards. [PCBnetmap.md](PCBnetmap.md) describes V4Final, and holds the map from NextPCB's part names to the schematic's.
+**What's left after the V4Final review** (`schematic/RoscoeMainboardV4Final`, netlist and PDF exported 29 Nov 2026 at 7:30 PM), checked against [NextPCB.md](NextPCB.md) v1.14. V4Final has V4j's signals, except that the IDE byte lanes are swapped (NextPCB 6), and it drops eight 0.1 uF. Only open items are listed. Tick them off as they're done. **The V4 PCB was ordered on 29 Nov 2026** from V4Final (`RoscoeV4PCBFinal`, Gerbers in `schematic/RoscoeV4PCBFinal_gerber.zip`), with none of the optional parts, so Section 3's layout items can now only be checked on the boards. [PCBnetmap.md](PCBnetmap.md) describes V4Final, and holds the map from NextPCB's part names to the schematic's. Fixes found while building the board, such as the LED resistors, are in [SchematicFixes.md](SchematicFixes.md).
 
 ## 1 Parts list
 
@@ -45,9 +45,8 @@ These don't change the circuit.
   * U71 just outside the Br's outline.
 - [ ] **Supply copper.** The pours or planes for 5V, 3V3_ATX, +3V3_FPGA, DRAMPOWER and 5VALWAYSON follow their nets and don't touch.
 - [ ] **The SIMM supply.** Run wide copper from J9 to the sockets' VCC pins (10, 30 and 59 on each). Spread C20 and C22-C24 (100 uF) along it, and C25 and C69-C71 (10 uF), with a 10 uF beside each pair of sockets (NextPCB 5). Put two of the 0.1 uF (C38 and C51-C57) at each socket's VCC pins.
-- [ ] **Decoupling: check it on the boards.** V4Final dropped eight 0.1 uF: C26, C32, C34, C37, C41, C42, C87 and C112. Each 0.1 uF should sit next to its part:
+- [ ] **Decoupling: check it on the boards.** V4Final dropped eight 0.1 uF: C26, C32, C34, C37, C41, C42, C87 and C112. Each 0.1 uF should sit next to its part. +3V3_FPGA is checked: U44 is the part without one ([SchematicFixes.md](SchematicFixes.md) 3). Still to check:
   * **3V3_ATX:** C27, C58-C60 and C72-C76, nine for ten parts (U26, U27, U72, U29-U32 and U59-U61). Unless two parts share one, a part lost its own with C26.
-  * **+3V3_FPGA:** C77-C80, C111 and C113-C115, eight for nine parts (U12, U14-U17, U43-U45 and U58). C112 went the same way.
   * **+5V:** 43 are drawn: C11 on the BIOS sheet by U3, and 42 on SUPPORT, including C2 and C3 beside Y1. That's exactly the 43 needed, as long as C2 and C3 aren't both at Y1:
 
     | Parts | Needed |
