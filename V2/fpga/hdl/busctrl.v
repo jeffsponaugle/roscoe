@@ -3,6 +3,8 @@
 // Revision 1, 22 Nov 2026. Ported from BUSCTRL rev 31 and DEVMAP rev 24 (V2/plds), with IOCTRL's code
 // schedule from fpga/Roscoe_FPGA_Redesign.md section 10. The DRAM controller is dramctrl.v and the
 // interrupt controller intctrl.v. Checked in simulation by tb_roscoe_top.v; not yet run on hardware.
+// Revision 2, 11 Dec 2026: RTC reads take 7 clocks and writes 8, one more each, for the DS12887's
+// 385 ns cycle time (the device schedule below). FPGA_VERSION 0x02.
 //
 // Clocking (agreed 22 Nov 2026): everything runs on CPU_CLK, on both edges, as the CPLDs did. The
 // rising edge that first sees AS asserted is R1; Fk is the falling edge after Rk, so F1 ends S2 and
@@ -59,11 +61,14 @@
 // is nDEV_EN low; "ack k" means DSACK is seen at Fk.
 //   IDE read, base       code 1-10, strobe 3-9, ack 8     IDE write, base    code 1-9, strobe 3-8, ack 8
 //   IDE read, fast       code 1-5,  strobe 2-4, ack 3     IDE write, fast    code 1-5, strobe 2-4, ack 4
-//   RTC read             code 1-6,  strobe 2-5, ack 4     RTC write          code 1-6, strobe 2-5, ack 5
+//   RTC read             code 1-7,  strobe 2-6, ack 5     RTC write          code 1-7, strobe 2-6, ack 6
 //   UART read            code 1-3 (ends at AS), ack 1     UART write         code 1-2, ack 2
 //   latch write          code 1-2, ack 2                  register commands  code and strobe at F2, ack 2
 //   In the base IDE window the schedule stops while IORDY is low, checked from R7 (the strobe has
 //   been on for a clock by then, past ATA's tA) until DSACK.
+//   The RTC's DS (the strobe) stays high through a read's latch edge and falls a clock before a write
+//   ends. A read takes 7 clocks and a write 8, so DS falls no sooner than 7 clocks (437.5 ns) after the
+//   last access's, in any order: the DS12887's tCYC is 385 ns, one DS fall to the next (11 Dec 2026).
 //
 // Ending a cycle: DSACK is driven asserted from its edge until the rising edge that sees AS negated,
 // then driven negated for half a clock, then three-stated (the 68882 shares it). BERR is asserted
@@ -86,7 +91,7 @@
 module busctrl #(
     parameter integer TIMEOUT_CLKS = 240,   // bus error after this many clocks of AS with no answer
     parameter integer FLASH_RD_WS  = 1,     // boot-flash read wait states (rev 31 used 0)
-    parameter [7:0]   FPGA_VERSION = 8'h01  // read at 0x3000_0203; bump it with each released bitstream
+    parameter [7:0]   FPGA_VERSION = 8'h02  // read at 0x3000_0203; bump it with each released bitstream
 ) (
     input  wire        clk,
     input  wire        rst,                 // synchronised nSYS_RESET, active high
@@ -264,9 +269,9 @@ module busctrl #(
                        s_ack  = rw ? (a_pos >= 8'd3) : (a_pos >= 8'd4);
                    end
             K_RTC: begin
-                       s_code = (a_pos < 8'd6);
-                       s_en   = (a_pos >= 8'd2) && (a_pos < 8'd5);
-                       s_ack  = rw ? (a_pos >= 8'd4) : (a_pos >= 8'd5);
+                       s_code = (a_pos < 8'd7);
+                       s_en   = (a_pos >= 8'd2) && (a_pos < 8'd6);
+                       s_ack  = rw ? (a_pos >= 8'd5) : (a_pos >= 8'd6);
                    end
             K_UART: begin
                        s_code = rw ? (a_pos < 8'd3) : (a_pos < 8'd2);

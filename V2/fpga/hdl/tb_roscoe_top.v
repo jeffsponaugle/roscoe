@@ -19,6 +19,8 @@
 //   - DSACK: three-stated during FPU cycles; STERM and CBACK stay negated.
 //   - nEXP_VIO_CS and nEXP_VMEM_CS: asserted only while AS is, in their windows (0x3000_05xx and
 //     0x5000_0000-0x50FF_FFFF); the card tests also check they are on through the cycle.
+//   - RTC: the DS12887's AS and DS as IOCTRL makes them from DEV_CODE and nDEV_EN, against its
+//     Motorola-bus limits: tCYC (DS fall to fall and rise to rise), PWASH, PWEH, PWEL, tASED, tASD.
 
 `timescale 1ns / 1ps
 
@@ -407,6 +409,43 @@ module tb_roscoe_top;
     always @(negedge clk)  begin #2 bus_check; end
     always @(posedge AS_n) begin #2 bus_check; end      // the drivers must let go as AS negates
 
+    // ---- RTC monitor: the strobes IOCTRL_REV1 registers at each falling edge. nRTC_CS (the DS12887's
+    // AS and /CS) is low with code 5; RTC_A_SEL (its DS) is high with code 5 and nDEV_EN low, and
+    // cleared while AS is negated. Checked against the DS12887's Motorola-bus limits (data sheet page
+    // 3) at the clock edges, without IOCTRL's delay. One block, so edges at the same instant are
+    // taken in order and a DS fall and AS rise on one edge fail tASD.
+    reg     rtc_as = 1'b1, rtc_ds = 1'b0, nx_as, nx_ds;
+    real    t_as_rise = -1.0e6, t_as_fall = -1.0e6, t_ds_rise = -1.0e6, t_ds_fall = -1.0e6;
+    real    rtc_cyc_min = 1.0e6;                        // the shortest DS period seen, fall to fall
+    integer n_ds = 0;                                   // DS pulses so far
+    always @(negedge clk) begin
+        nx_as = (dev_code !== 4'd5);
+        nx_ds = (dev_code === 4'd5) && (dev_en_n === 1'b0) && (AS_n === 1'b0);
+        if (rtc_as && !nx_as) begin                     // AS falls: the RTC latches the address
+            chk($realtime - t_as_rise >= 60.0, "RTC PWASH, AS high, 60 ns min");
+            t_as_fall = $realtime;
+        end
+        if (!rtc_ds && nx_ds) begin                     // DS rises
+            chk(!nx_as && $realtime - t_as_fall >= 40.0, "RTC tASED, AS fall to DS rise, 40 ns min");
+            chk($realtime - t_ds_fall >= 150.0, "RTC PWEL, DS low, 150 ns min");
+            chk($realtime - t_ds_rise >= 385.0, "RTC tCYC, DS rise to rise, 385 ns min");
+            t_ds_rise = $realtime;
+        end
+        if (rtc_ds && !nx_ds) begin                     // DS falls
+            chk($realtime - t_ds_rise >= 125.0, "RTC PWEH, DS high, 125 ns min");
+            chk($realtime - t_ds_fall >= 385.0, "RTC tCYC, DS fall to fall, 385 ns min");
+            if ($realtime - t_ds_fall < rtc_cyc_min) rtc_cyc_min = $realtime - t_ds_fall;
+            t_ds_fall = $realtime;
+            n_ds = n_ds + 1;
+        end
+        if (!rtc_as && nx_as) begin                     // AS rises
+            chk(!nx_ds && $realtime - t_ds_fall >= 20.0, "RTC tASD, DS fall to AS rise, 20 ns min");
+            t_as_rise = $realtime;
+        end
+        rtc_as = nx_as;
+        rtc_ds = nx_ds;
+    end
+
     // ---- the tests ----------------------------------------------------------------------------------------
     integer i, j, n, ws_max, r0;
     reg [7:0] exp_be;
@@ -487,9 +526,9 @@ module tb_roscoe_top;
         wr(32'h3000_0208, SZ_B, 8'hFF);
         rd(32'h3000_0200, SZ_B);  chk_eq(c_rd, 8'h01, "0x208 is not a mask");
         rd(32'h3000_0210, SZ_B);  chk_eq(c_rd, 8'h01, "0x210 repeats 0x200 (no A4-A7)");
-        rd(32'h3000_0203, SZ_B);  ends(0, 2'b10);  chk_eq(c_rd, 8'h01, "VERSION");
+        rd(32'h3000_0203, SZ_B);  ends(0, 2'b10);  chk_eq(c_rd, 8'h02, "VERSION");
         wr(32'h3000_0203, SZ_B, 8'hFF);
-        rd(32'h3000_0203, SZ_B);  chk_eq(c_rd, 8'h01, "VERSION is read-only");
+        rd(32'h3000_0203, SZ_B);  chk_eq(c_rd, 8'h02, "VERSION is read-only");
         rd(32'h3000_0206, SZ_B);  chk_eq(c_rd, 8'h00, "CONTROL after reset");
         wr(32'h3000_0206, SZ_B, 8'hFF);  ends(0, 2'b10);
         rd(32'h3000_0206, SZ_B);  chk_eq(c_rd, 8'h03, "CONTROL keeps bits 1-0");
@@ -533,8 +572,19 @@ module tb_roscoe_top;
         ctx = "UART A read";      rd(32'h3000_0000, SZ_B);         sched(4'd7,  1, 3, 0, 0, 1);
         chk_eq(e_ciin[1], 1'b0, "CIIN");
         ctx = "UART B write";     wr(32'h3000_0100, SZ_B, 8'h41);  sched(4'd8,  1, 2, 0, 0, 2);
-        ctx = "RTC read";         rd(32'h3000_0300, SZ_B);         sched(4'd5,  1, 6, 2, 5, 4);
-        ctx = "RTC write";        wr(32'h3000_0300, SZ_B, 8'h00);  sched(4'd5,  1, 6, 2, 5, 5);
+        ctx = "RTC read";         rd(32'h3000_0300, SZ_B);         sched(4'd5,  1, 7, 2, 6, 5);
+        ctx = "RTC write";        wr(32'h3000_0300, SZ_B, 8'h00);  sched(4'd5,  1, 7, 2, 6, 6);
+        // RTC accesses back to back in every order. The RTC monitor checks each strobe; the shortest
+        // DS period, a read followed by anything, must be 7 clocks (437.5 ns, tCYC 385).
+        ctx = "RTC back to back";
+        n = n_ds;  rtc_cyc_min = 1.0e6;
+        cycle(32'h3000_0300, FC_SD, SZ_B, 1'b1, 8'h00, 1'b0);  ends(4, 2'b10);    // read
+        cycle(32'h3000_0301, FC_SD, SZ_B, 1'b1, 8'h00, 1'b0);  ends(4, 2'b10);    // read after a read
+        cycle(32'h3000_0302, FC_SD, SZ_B, 1'b0, 8'h12, 1'b0);  ends(5, 2'b10);    // write after a read
+        cycle(32'h3000_0303, FC_SD, SZ_B, 1'b0, 8'h34, 1'b0);  ends(5, 2'b10);    // write after a write
+        cycle(32'h3000_0304, FC_SD, SZ_B, 1'b1, 8'h00, 1'b1);  ends(4, 2'b10);    // read after a write
+        chk_eq(n_ds - n, 5, "DS pulses");
+        chk(rtc_cyc_min > 7.0 * TCLK - 1.0 && rtc_cyc_min < 7.0 * TCLK + 1.0, "shortest DS period is 7 clocks");
         ctx = "7-seg A write";    wr(32'h3000_0600, SZ_B, 8'h3F);  sched(4'd9,  1, 2, 0, 0, 2);
         ctx = "7-seg B write";    wr(32'h3000_0700, SZ_B, 8'h06);  sched(4'd10, 1, 2, 0, 0, 2);
         ctx = "status LED write"; wr(32'h3000_0800, SZ_B, 8'hFF);  sched(4'd11, 1, 2, 0, 0, 2);
@@ -680,7 +730,7 @@ module tb_roscoe_top;
         rd(32'h3000_0202, SZ_B);  chk_eq(c_rd, 8'h00, "power-off bit cleared");
         rd(32'h3000_0206, SZ_B);  chk_eq(c_rd, 8'h00, "control cleared");
         rd(32'h3000_0207, SZ_B);  chk_eq(c_rd, 8'h00, "scratch cleared");
-        rd(32'h3000_0203, SZ_B);  chk_eq(c_rd, 8'h01, "version unchanged");
+        rd(32'h3000_0203, SZ_B);  chk_eq(c_rd, 8'h02, "version unchanged");
 
         // ---- the DSACK hand-off: driven negated for half a clock after AS, then released
         ctx = "DSACK hand-off";

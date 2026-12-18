@@ -1,0 +1,61 @@
+Roscoe video card, phase 3: DDR3 and graphics, for an Alchitry Pt V2 with an Hd V2 on top.
+Built 17 Dec 2026 with Vivado 2026.2, for the XC7A100T-2FGG484. It hasn't run on hardware yet.
+
+docs/VideoCard.md 15.3 says how to use it and what it should show.
+
+Files
+  gfx_test_2026-12-17.bin   For Alchitry's loader. Load the FPGA only. Only the test of the loading time needs the flash.
+                            SHA-256 503fb4ea268ff1f7a8438fef55b8d5e4e1ce345e1da8a0fe0a4a9e15380714e7
+  gfx_test_2026-12-17.bit   The same data with Vivado's header (139 bytes), for Vivado's hardware manager.
+
+Built from (SHA-256 of each file as built)
+  fpga/video/gfx_test_top.v                                  ec4f1a696a5ed0eaae572fcf349879566f0fce1e4d5b6a38e4dfdb4a2442590f
+  fpga/video/player_main.v                                   75d0918aecef97e4121b47d84ffb28ccaa3b23598afa13a85b540538e07c29d4
+  fpga/video/picture.v                                       94d41940a7366f18ede1cab1b2d3de025d47282e10724c57fbac04a882ff76d3
+  fpga/video/player_report.v                                 b02426ca291c427d98f22d5c48390145cdffa817f90f9b722fce0d09d68e2f6d
+  fpga/video/player_serial.v                                 eb14bd8e7b16245b211f6764ca642290fd2789f7bb1dfe79663b4ef7e7e6c511
+  fpga/video/player_bus.v                                    98cf5b77eaffab8eeb0384329b4f5a198ac080be5a7534d0c7bdf014fe7e42b3
+  fpga/video/uart_rx.v                                       4fe8c03ca77ed41bb5fd8b86c96b44a3475c3fb336c6abf51cbe3a94890a2193
+  fpga/video/uart_tx.v                                       9e2890fbca93a51a5328c0d0603f57f3db04ccf59dde59f4df2c9d188f36cde6
+  fpga/video/videocard.v                                     ac91608cca349f9ecf2623135525e2fd76e4338d7dfd3ea2dfa2b385ae35ba22
+  fpga/video/cardregs.v                                      18ec586f4fd2a64831ce40dc446f0ea336c7eace7c22913ee24cc9a7f991c21d
+  fpga/video/gfxmem.v                                        fa490f0c1ce43bb449f2f5f3d101596b9c4919a1795e5f6c3a95338e0afc6cb9
+  fpga/video/gfxmode.v                                       958d8b1019ebbccdb55c3edf9652287565b0898b92d2420891b2446cd894b095
+  fpga/video/textmode.v                                      d8ecc06e4a0ac9013f8122a48a33a1e554b0f31fd873460859dcef3a31883e24
+  fpga/video/vram32.v                                        5686ffc0fa4eb01d54091b7f43ed264c71e3fe1fed71213d76343df1cb98bd6e
+  fpga/video/video_timing.v                                  f9372609d0773f2545a65bed3d67ee5d36fa397534caa461f40fc261fd88f8ac
+  fpga/video/pixclk.v                                        2bac74ece9c814999fe36026f05b9edd004fb1bee6f0a86b896dba83b475c1b6
+  fpga/video/gfx_page.hex                                    70769d453dfcd3722ff2240625186f4042e8b5a67275ed6bd2c9f173ffbeac7e
+  fpga/video/gfx_fields.hex                                  c7d1e5205bd98114a13182db6d2cde61f0b781872c69e9249c6d92701d9a565a
+  fpga/video/text_font.hex                                   58fd0159bde35120359f5a19699a0ed52283af5379751742ba7bfd4a7b6b4896
+  fpga/video/palette.hex                                     f24c42ae09e6685c30d1b5bd9ed0d89a128f9de9e837b1af59bd8c0332831729
+  fpga/video/hdmi_test.xdc                                   ce169552d3611003a66465cbe9d50e69a05a04bd8fab73c197d98ff49982889c
+  fpga/video/gfx_test.xdc                                    dab018f47a04df461c0a6b52089135e1151bc79f3dec362810a8c900d67111ae
+  AMD's DDR3 controller, which Vivado makes from its settings (mig_7series 4.2, module ddr3_pt):
+  fpga/video/ddr3_pt.prj                                     f8ded4ddc15b239cbee4467a673fe66bb1205c0750a4a7a246a792385596e617
+  Project F's library, MIT licence, used as it is (fpga/projectf/projf-explore-main/lib):
+  display/tmds_encoder_dvi.sv                                267743f40fc02c0f0f146c32a28a280a7af9623265ebb643014b7c2c74b53fae
+  display/xc7/dvi_generator.sv                               166c6e6071ca1edc02ac0259c5a96b3737e8be8b82dd9c84a434718a610dec87
+  display/xc7/oserdes_10b.sv                                 41412ac2aebfcae211f6f5371a0b76595bcb4bdf2f4868963a700a204b53a6d0
+  display/xc7/tmds_out.sv                                    010e3b56e95e6204be15995e7c742622118c00e5471a3860dab417b4cd9bf924
+  essential/xc7/async_reset.sv                               b539c508c18ea98c1f0bca69abea12f0d3469fd2787818475d24e32ba86f3751
+  gen-gfx-data.ps1 makes gfx_page.hex, gfx_fields.hex and palette.hex, and gen-text-data.ps1 makes text_font.hex.
+  The fonts are from fonts/VGAfonts-20-11-25-NO-previews.zip, which has no licence of its own (docs/VideoCard.md 7.6).
+
+How it was built
+  fpga/video/check-video.ps1, all three phases: PASS. It leaves this bitstream in its work folder
+  (%TEMP%\roscoe-check-video\impl3 unless -WorkDir says otherwise).
+    tb_gfxmem, tb_videocard, tb_gfx_test, tb_gfx_hdmi and tb_ddr3 pass (docs/VideoCard.md 14.3).
+    69 ports on the balls that the XDC and ddr3_pt.prj give; 6987 LUTs, 6581 flip-flops, 44 block RAMs.
+    Worst setup slack 0.978 ns, inside AMD's controller; worst hold slack 0.036 ns.
+    On the card's 100 MHz clock: 3.053 and 0.036. On the pixel clock at 65 MHz: 7.435 and 0.074.
+  It isn't for a -1 part: AMD makes that one for DDR3 at 667 Mb/s, and this runs it at 800.
+
+Settings (gfx_test_top.v's parameters, all defaults)
+  PACE 31, GAP 25: the 68030's accesses begin at least 310 ns apart, and 250 ns after a read's answer.
+  CHUNK_BITS 19: the memory test covers all 14 MB on the report, and the upper 10 on the graphics screens.
+  SECOND 100,000,000: the report's clock, and how long a command from the PC may pause.
+  DEBOUNCE_BITS 20: the button has to be steady for 10.5 ms.
+  CLKS_PER_BIT 50: serial at 2,000,000 baud, 8N1.
+  DDR3 (ddr3_pt.prj): 800 Mb/s, 16 bits wide, CAS latency 6, commands in strict order, 0.675 V reference from the FPGA.
+  Configuration (hdmi_test.xdc): Master SPI x4 at 33 MHz, CFGBVS = VCCO, 3.3 V, compressed.

@@ -1,0 +1,46 @@
+Roscoe video card, phase 2: the text engine, for an Alchitry Pt V2 with an Hd V2 on top.
+Built 17 Dec 2026 with Vivado 2026.2, for the XC7A100T-2FGG484. It hasn't run on hardware yet.
+
+docs/VideoCard.md 15.2 says how to use it and what it should show.
+
+Files
+  text_test_2026-12-17.bin   For Alchitry's loader. Load the FPGA only; the test doesn't need the flash.
+                             SHA-256 1b3cc72676fcf21c1bd7aa1daaf54146df3a58d25c8c446483f65a2bbbff69f9
+  text_test_2026-12-17.bit   The same data with Vivado's header (140 bytes), for Vivado's hardware manager.
+
+Built from (SHA-256 of each file as built)
+  fpga/video/pixclk.v                                        2bac74ece9c814999fe36026f05b9edd004fb1bee6f0a86b896dba83b475c1b6
+  fpga/video/video_timing.v                                  f9372609d0773f2545a65bed3d67ee5d36fa397534caa461f40fc261fd88f8ac
+  fpga/video/uart_rx.v                                       4fe8c03ca77ed41bb5fd8b86c96b44a3475c3fb336c6abf51cbe3a94890a2193
+  fpga/video/vram32.v                                        5686ffc0fa4eb01d54091b7f43ed264c71e3fe1fed71213d76343df1cb98bd6e
+  fpga/video/textmode.v                                      d8ecc06e4a0ac9013f8122a48a33a1e554b0f31fd873460859dcef3a31883e24
+  fpga/video/vidregs.v                                       e66ecffa9fe06f866a152f35192d59ab1605008914b130212685ec41b7b2aaf4
+  fpga/video/text_console.v                                  4e824bcc6d5b4b091782f3d3000ff6171a14f26089b3329cc949bad00fe118fc
+  fpga/video/text_test_top.v                                 e1f172a6150d3cac9178062a92beeac957824401089048a1dd86b01a5a100de6
+  fpga/video/text_page.hex                                   8947df74d76872b6014f60b0973b156d62cb3369184799889d6032d0c59e586e
+  fpga/video/text_font.hex                                   58fd0159bde35120359f5a19699a0ed52283af5379751742ba7bfd4a7b6b4896
+  fpga/video/hdmi_test.xdc                                   ce169552d3611003a66465cbe9d50e69a05a04bd8fab73c197d98ff49982889c
+  Project F's library, MIT licence, used as it is (fpga/projectf/projf-explore-main/lib):
+  display/tmds_encoder_dvi.sv                                267743f40fc02c0f0f146c32a28a280a7af9623265ebb643014b7c2c74b53fae
+  display/xc7/dvi_generator.sv                               166c6e6071ca1edc02ac0259c5a96b3737e8be8b82dd9c84a434718a610dec87
+  display/xc7/oserdes_10b.sv                                 41412ac2aebfcae211f6f5371a0b76595bcb4bdf2f4868963a700a204b53a6d0
+  display/xc7/tmds_out.sv                                    010e3b56e95e6204be15995e7c742622118c00e5471a3860dab417b4cd9bf924
+  essential/xc7/async_reset.sv                               b539c508c18ea98c1f0bca69abea12f0d3469fd2787818475d24e32ba86f3751
+  gen-text-data.ps1 makes the two .hex files. text_font.hex holds eight fonts from
+  fonts/VGAfonts-20-11-25-NO-previews.zip, which has no licence of its own (docs/VideoCard.md 7.6).
+
+How it was built
+  fpga/video/check-video.ps1 -Phase 2: PASS. It leaves the bitstream in its work folder
+  (%TEMP%\roscoe-check-video\impl2 unless -WorkDir says otherwise).
+    tb_textmode, tb_text_test and tb_text_hdmi pass (docs/VideoCard.md 14.2).
+    21 ports on the balls the XDC gives; 1061 LUTs, 1031 flip-flops, 73 block RAMs; no DRC findings.
+    Worst setup slack 3.506 ns, hold 0.067 ns. On the pixel clock at 65 MHz: 6.819 and 0.121.
+    Timed as a -1 part, the same placement and routing has 2.260 and 0.071.
+
+Settings (text_test_top.v's parameters, all defaults)
+  SECOND 100,000,000: the clock in the status line.
+  SCROLL_BITS 23: 84 ms a row when the text scrolls by itself.
+  SHAPE_BITS 28: 2.7 seconds for each of the cursor's shapes on screen 1.
+  DEBOUNCE_BITS 20: the button has to be steady for 10.5 ms.
+  CLKS_PER_BIT 868: serial at 115,200 baud, 8N1.
+  Configuration (hdmi_test.xdc): Master SPI x4 at 33 MHz, CFGBVS = VCCO, 3.3 V, compressed.

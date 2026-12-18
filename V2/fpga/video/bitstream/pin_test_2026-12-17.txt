@@ -1,0 +1,32 @@
+Roscoe video card, phase 4: the pin test, for an Alchitry Pt V2 on a Br V2 Wide with nothing on its holes.
+Built 17 Dec 2026 with Vivado 2026.2, for the XC7A100T-2FGG484. It hasn't run on hardware yet.
+
+docs/VideoCard.md 15.4 says how to use it and what it should show. Only on a bare Br: not on V4's, and not on the
+card once it's built. It drives every pin.
+
+Files
+  pin_test_2026-12-17.bin   For Alchitry's loader. Load the FPGA only.
+                            SHA-256 31e3b59273a7020f97df4d2b271de67c8fb5e408d5939857c42b767bfaad7d9f
+  pin_test_2026-12-17.bit   The same data with Vivado's header (139 bytes), for Vivado's hardware manager.
+
+Built from (SHA-256 of each file as built)
+  fpga/video/pin_test_top.v                                  f5fac3e5b13e5f807cb5c380c4d5e410dea4c06b4fe82d4335628bcad5ffed89
+  fpga/video/uart_rx.v                                       4fe8c03ca77ed41bb5fd8b86c96b44a3475c3fb336c6abf51cbe3a94890a2193
+  fpga/video/uart_tx.v                                       9e2890fbca93a51a5328c0d0603f57f3db04ccf59dde59f4df2c9d188f36cde6
+  fpga/video/pin_test.xdc                                    7eb1682757df97eb71913dee49039f051f7051dcb3e6aba025501bf03ba3997e
+  pin_test.xdc puts the 92 pins on card_pins.csv's balls, checked by check-video.ps1.
+
+How it was built
+  fpga/video/check-video.ps1 -Phase 4: PASS. It leaves this bitstream in its work folder
+  (%TEMP%\roscoe-check-video\impl4p unless -WorkDir says otherwise).
+    tb_pins passes (docs/VideoCard.md 14.4).
+    104 ports on the balls that the XDC gives; 1918 LUTs, 4017 flip-flops, 0 block RAMs.
+    Worst setup slack 2.669 ns, worst hold slack 0.042 ns; at speed grade -1, 1.061 and 0.045.
+
+Settings (pin_test_top.v's parameters, all defaults)
+  CLKS_PER_BIT 50: serial at 2,000,000 baud, 8N1.
+  SETTLE 200, QUIET 2000: in the walk, 2 us for a pin to settle, after 20 us with nothing driven.
+  DEBOUNCE_BITS 20: the button has to be steady for 10.5 ms.
+  BLINK_BITS 26: LED 7 changes every 0.67 s.
+  The pins (pin_test.xdc): LVCMOS33, 4 mA, slow edges, and a pull-down on each.
+  Configuration (pin_test.xdc): Master SPI x4 at 33 MHz, CFGBVS = VCCO, 3.3 V, compressed.

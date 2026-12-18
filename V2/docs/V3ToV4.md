@@ -1,8 +1,8 @@
 # Roscoe V3 to V4: what changes for software
 
-**29 Nov 2026.** This compares the two boards as software sees them.
+**Version 1.1, 11 Dec 2026.** This compares the two boards as software sees them.
 * **V3** is the V2 PCB with the CS0-CS3 changes ([changes.md](changes.md)), running BUSCTRL rev 31, DEVMAP rev 24, INTCTRL rev 17 and the original PTC.
-* **V4** is the FPGA board ordered on 29 Nov 2026 (`schematic/RoscoeMainboardV4Final`). It runs `busctrl.v` and `intctrl.v` revision 1 and `dramctrl.v` revision 2 in the FPGA, and IOCTRL rev 1. The FPGA logic has only run in simulation so far.
+* **V4** is the FPGA board ordered on 29 Nov 2026 (`schematic/RoscoeMainboardV4Final`). It runs `busctrl.v` revision 2, `intctrl.v` revision 1 and `dramctrl.v` revision 2 in the FPGA, and IOCTRL rev 1. The FPGA logic has only run in simulation so far.
 
 In the V4 tables, **bold** marks what's different from V3.
 
@@ -22,7 +22,7 @@ In the V4 tables, **bold** marks what's different from V3.
    * Clearing a mask bit drops a latched edge (Section 2).
 5. **Reset.** The 68030's RESET instruction is safe to use now. The software reset lasts 1024 clocks, and its register can be read (Section 4.1).
 6. **New registers:** design version, control and scratch at 0x3000_0203, 0x206 and 0x207 (Section 1.4).
-7. **Timing only:** boot-flash reads, RTC cycles, UART and latch writes, IDE fast-window writes and card cycles each take a wait state or two more (Section 4.4).
+7. **Timing only:** boot-flash reads, RTC cycles, UART and latch writes, IDE fast-window writes and card cycles each take one to three wait states more (Section 4.4).
 
 ## 1 Memory map
 
@@ -98,7 +98,7 @@ On both boards the block repeats every 16 bytes up to 0x3000_02FF, and reset cle
 | 0x200 | Mask bits 15-8, write-only | Mask bits 15-8, **read and write** |
 | 0x201 | Mask bits 7-0, write-only | Mask bits 7-0, **read and write** |
 | 0x202 | Bit 0: power-off request. Bit 1: software reset. Write-only. | The same bits. **A read returns bit 0. A write takes 1 wait state, and with both bits set it only resets.** |
-| 0x203 | Reads float | **Design version, read-only: 0x01 in revision 1** |
+| 0x203 | Reads float | **Design version, read-only: 0x02 since 11 Dec 2026 (the first bitstream read 0x01)** |
 | 0x204 | Reads float | **Interrupt requests 15-8, read-only (2.3)** |
 | 0x205 | Reads float | **Interrupt requests 7-0, read-only** |
 | 0x206 | Reads float | **Control. Bit 0: SRAM synchronous cycles (STERM). Bit 1: SRAM burst fills (CBACK). Both are 0 at reset, and neither does anything yet.** |
@@ -241,8 +241,8 @@ The windows' addresses don't change:
 | DRAM | 1, plus refresh | 1, plus refresh (**maybe 2 later**) |
 | UART read | 0 | 0 |
 | UART write | 0 | **1** |
-| RTC read | 2 | **3** |
-| RTC write | 2 | **4** |
+| RTC read | 2 | **4** |
+| RTC write | 2 | **5** |
 | 7-segment and LED latch writes | 0 | **1** |
 | Interrupt registers at 0x3000_0200 | 0 | 0 (writes to 0x202: **1**) |
 | IDE base window, PIO mode 0 | 7 | 7 |
@@ -284,3 +284,4 @@ The windows' addresses don't change:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 29 Nov 2026 | First version. |
+| 1.1 | 11 Dec 2026 | `busctrl.v` revision 2: RTC reads take 4 wait states and writes 5, one more each, for the DS12887's 385 ns cycle time (4.4). The version register reads 0x02 (1.4). |

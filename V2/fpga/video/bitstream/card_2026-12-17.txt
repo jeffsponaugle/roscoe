@@ -1,0 +1,56 @@
+Roscoe video card, phase 4: the card's own logic, for its PCB: an Alchitry Pt V2 with an Hd V2 on top and a Br V2 Wide
+under it. Built 17 Dec 2026 with Vivado 2026.2, for the XC7A100T-2FGG484. It hasn't run on hardware yet.
+
+docs/VideoCard.md 15.4 says what it shows on the bench, and Section 15's phases 6 to 10 what it's for.
+
+Files
+  card_2026-12-17.bin   For Alchitry's loader. On the card, it goes into the Pt's flash, so that it loads at power-up.
+                            SHA-256 4fdf89b258949b8ab9ff1f0389b66e80e5fb53a6e40ccbc85ba484e440aab68d
+  card_2026-12-17.bit   The same data with Vivado's header (135 bytes), for Vivado's hardware manager.
+
+Built from (SHA-256 of each file as built)
+  fpga/video/card_top.v                                      59f2272e5f5e87d17126009a5f7be76e5f0c370fc300a0d8367b495209df061a
+  fpga/video/slot.v                                          488a097b229b535e6ef8de1335610936b610f1969d95e8f1da5886e6a8b5f96e
+  fpga/video/slotregs.v                                      a19d4151b9c977affb13570abe9afdd7b2d66c5bedd7f9de48a8ab36ce1928ac
+  fpga/video/videocard.v                                     ac91608cca349f9ecf2623135525e2fd76e4338d7dfd3ea2dfa2b385ae35ba22
+  fpga/video/cardregs.v                                      18ec586f4fd2a64831ce40dc446f0ea336c7eace7c22913ee24cc9a7f991c21d
+  fpga/video/gfxmem.v                                        fa490f0c1ce43bb449f2f5f3d101596b9c4919a1795e5f6c3a95338e0afc6cb9
+  fpga/video/gfxmode.v                                       958d8b1019ebbccdb55c3edf9652287565b0898b92d2420891b2446cd894b095
+  fpga/video/textmode.v                                      d8ecc06e4a0ac9013f8122a48a33a1e554b0f31fd873460859dcef3a31883e24
+  fpga/video/vram32.v                                        5686ffc0fa4eb01d54091b7f43ed264c71e3fe1fed71213d76343df1cb98bd6e
+  fpga/video/video_timing.v                                  f9372609d0773f2545a65bed3d67ee5d36fa397534caa461f40fc261fd88f8ac
+  fpga/video/pixclk.v                                        2bac74ece9c814999fe36026f05b9edd004fb1bee6f0a86b896dba83b475c1b6
+  fpga/video/card_page.hex                                   834dd4745f7b399b29ffb5d41ff960e14a8f54e1f210c55bb800020cd39334b2
+  fpga/video/text_font.hex                                   58fd0159bde35120359f5a19699a0ed52283af5379751742ba7bfd4a7b6b4896
+  fpga/video/palette.hex                                     f24c42ae09e6685c30d1b5bd9ed0d89a128f9de9e837b1af59bd8c0332831729
+  fpga/video/card.xdc                                        d705b7de2a6ebcf68c69694fe91bae8f506f0b3fe250ba536d6ac270cecc22d5
+  AMD's DDR3 controller, which Vivado makes from its settings (mig_7series 4.2, module ddr3_pt):
+  fpga/video/ddr3_pt.prj                                     f8ded4ddc15b239cbee4467a673fe66bb1205c0750a4a7a246a792385596e617
+  Project F's library, MIT licence, used as it is (fpga/projectf/projf-explore-main/lib):
+  display/tmds_encoder_dvi.sv                                267743f40fc02c0f0f146c32a28a280a7af9623265ebb643014b7c2c74b53fae
+  display/xc7/dvi_generator.sv                               166c6e6071ca1edc02ac0259c5a96b3737e8be8b82dd9c84a434718a610dec87
+  display/xc7/oserdes_10b.sv                                 41412ac2aebfcae211f6f5371a0b76595bcb4bdf2f4868963a700a204b53a6d0
+  display/xc7/tmds_out.sv                                    010e3b56e95e6204be15995e7c742622118c00e5471a3860dab417b4cd9bf924
+  essential/xc7/async_reset.sv                               b539c508c18ea98c1f0bca69abea12f0d3469fd2787818475d24e32ba86f3751
+  gen-card-data.ps1 makes card_page.hex, gen-text-data.ps1 text_font.hex, and gen-gfx-data.ps1 palette.hex.
+  The fonts are from fonts/VGAfonts-20-11-25-NO-previews.zip, which has no licence of its own (docs/VideoCard.md 7.6).
+  The pins are card_pins.csv's (d39367a0d6e46c47b1903fa866c56d1717ae923c838d0cd7356fcd8862fe8e23, from gen-card-pins.ps1).
+
+How it was built
+  fpga/video/check-video.ps1 -Phase 4: PASS. It leaves this bitstream in its work folder
+  (%TEMP%\roscoe-check-video\impl4 unless -WorkDir says otherwise).
+    tb_slot passes: the card in a V4 slot, with V4's own HDL (docs/VideoCard.md 14.4). card.xdc agrees with card_pins.csv.
+    160 ports on the balls that the XDC and ddr3_pt.prj give; 5848 LUTs, 5757 flip-flops, 44 block RAMs.
+    Worst setup slack 0.978 ns; worst hold slack 0.045 ns.
+    On the card's 100 MHz clock: 2.204 and 0.045. On the pixel clock at 65 MHz: 7.573 and 0.090.
+    From the AS pin to the pins that let go of nEXP_ACK, nEXP_DATA_EN and the data: 10.8 ns at most, 4.1 at least (card.xdc allows 12).
+  It isn't for a -1 part: AMD makes that one for DDR3 at 667 Mb/s, and this runs it at 800.
+
+Settings
+  The slot (slot.v): a write is acknowledged as soon as the select is seen and the write queue has room, and its data
+  taken 40 ns later. A read of a register is acknowledged 70 ns after the select is seen, of block RAM 80, of graphics
+  once the data has come. AS itself, at its pin, releases nEXP_ACK and nEXP_DATA_EN and turns the data drivers off.
+  BUF_EN* stays high until the DDR3 controller's clock runs and its reset is over.
+  At power-up the screen shows card_page.hex in text mode at 640 x 480.
+  DDR3 (ddr3_pt.prj): 800 Mb/s, 16 bits wide, CAS latency 6, commands in strict order, 0.675 V reference from the FPGA.
+  Configuration (card.xdc): Master SPI x4 at 33 MHz, CFGBVS = VCCO, 3.3 V, compressed.

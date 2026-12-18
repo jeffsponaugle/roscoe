@@ -1,0 +1,46 @@
+Roscoe V4 FPGA bitstream, built 11 Dec 2026 with Vivado 2026.2, for the Alchitry Au V2 (XC7A35T-2FTG256).
+FPGA_VERSION 0x02: the register at 0x3000_0203 reads 0x02.
+
+It replaces roscoe_top_2026-12-10 (version 0x01), whose RTC reads were a clock too short for the DS12887
+("Changes from the 10 Dec build" below). If the Au already holds that one, write this one over it.
+
+Files
+  roscoe_top_2026-12-11.bin   For the Au's flash, with Alchitry's loader (docs/HowToBuild.md 3.5).
+                              SHA-256 6699988d71ea85dff0e0cb178c653d7a7a4092f7d528df96e9e13aba5b734bc9
+  roscoe_top_2026-12-11.bit   The same data with Vivado's header, for Vivado's hardware manager.
+
+Built from (SHA-256 of each file as built)
+  fpga/hdl/roscoe_top.v         5453729c0447ee2018b95f16d7f9471743e3f6506210b857b26c22f14d7bc80e
+  fpga/hdl/busctrl.v            d5f49e3ac68c0a9f61acc9c74bb0b01b3946715239007f81e3a40c919cab7241  (revision 2)
+  fpga/hdl/dramctrl.v           0773f4282dcc176f7356a7ee9161c8f0fa32c94825ca83ffc1cb6ae7e6d6c464
+  fpga/hdl/intctrl.v            a7f10e6ccc99c273aff37b76786e4b77f30bb6f6a0d46799fb3308adee78589b
+  fpga/roscoe_busctrl_au.xdc    a72a810341dd52724be9fc6b7f864cf39f5c0d5c327d0a59875353dede7a434e
+  fpga/roscoe_timing.xdc        4a5cd2d2363e5d388d5f8aa48dce2c6d04bc6dbb50a6dff185f1e0b3646ee8d6
+
+How it was built
+  1. fpga/hdl/check-hdl.ps1: PASS. tb_intctrl 5451 checks and tb_roscoe_top 9596 checks pass; 101 ports
+     on the balls the XDC gives; 207 LUTs, 142 flip-flops; worst setup slack 1.266 ns, hold 0.121 ns.
+  2. In Vivado's Tcl console, on the routed design check-hdl leaves in its work folder (%TEMP%\roscoe-check-hdl
+     unless -WorkDir says otherwise):
+       open_checkpoint <work folder>/impl/routed.dcp
+       write_bitstream -force -bin_file roscoe_top.bit
+     The .bin is the .bit without its 136-byte header.
+     0 errors, 0 warnings, DRC clean. The configuration comes from roscoe_busctrl_au.xdc: Master SPI x4,
+     CFGBVS = VCCO, 3.3 V, compressed.
+
+Settings (roscoe_top.v parameters, all defaults)
+  CLK_HZ 16000000, REFRESH_NS 15600 (CBR refresh every 249 clocks), TIMEOUT_CLKS 240, FLASH_RD_WS 1,
+  PWR_FILTER_US 1000.
+  RANK_64MB 1: 64 MB rank windows, for 64/128 MB SIMMs. Jumper J3 must be on 1-2 (docs/DRAM.md, NextPCB 5).
+  DRAM accesses: 4 clocks, 1 wait state.
+
+Changes from the 10 Dec build (busctrl.v revision 2)
+  RTC reads take 7 clocks (4 wait states) and writes 8 (5 wait states), one more each. The DS12887's DS
+  now falls at least 437.5 ns after the previous access's, against its 385 ns tCYC. The 10 Dec build gave
+  375 ns whenever a read was followed at once by another RTC access (fpga/Roscoe_FPGA_Redesign.md
+  section 10, "RTC"). tb_roscoe_top now checks the RTC's strobes against the DS12887's limits.
+  FPGA_VERSION went from 0x01 to 0x02.
+
+Not in this build (NextPCB 10)
+  The SRAM's synchronous cycles and bursts, and the new PTC, aren't written yet. The DRAM wait-state choice
+  is still open: roscoe_timing.xdc models two address-mux sets, and the board has one.

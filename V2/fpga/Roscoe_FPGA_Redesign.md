@@ -679,8 +679,8 @@ The IDE timing choice (base or fast window, from A11) and IORDY never reach IOCT
 | IDE write, base | on F1, off F9 | on F3, off F8 | F8 | F9 | 10 |
 | IDE read, fast (PIO 2, base + 0x800) | on F1, off F5 (buffer enable off at AS) | on F2, off F4 | F3 | F4, data latched | 5 |
 | IDE write, fast | on F1, off F5 | on F2, off F4 | F4 | F5 | 6 |
-| RTC read | on F1, off F6 | on F2, off F5 | F4 | F5, data latched | 6 |
-| RTC write | on F1, off F6 | on F2, off F5 | F5 | F6 | 7 |
+| RTC read | on F1, off F7 (off at AS) | on F2, off F6 | F5 | F6, data latched | 7 |
+| RTC write | on F1, off F7 | on F2, off F6 | F6 | F7 | 8 |
 | UART read | on F1, off at AS (code kept to F3) | not used | F1 | F2, data latched | 3 (0 WS) |
 | UART write | on F1, off F2 | not used | F2 | F3 | 4 |
 | 7-segment or LED latch write | on F1, off F2 | not used | F2 | F3 | 4 |
@@ -698,11 +698,42 @@ For comparison, CS1–CS2 today run IDE base cycles in 10 clocks, fast reads and
   - **IORDY:** in the base window the FPGA freezes the schedule while IORDY is low, as CS3 does. The fast window acknowledges before IORDY could be seen, so it ignores it (mode 2 doesn't require it).
 - **RTC:**
   - **Strobe order:** nRTC_CS (the RTC's AS) leads DS by a clock and trails it by a clock, so DS always falls before AS rises. Today's logic doesn't guarantee that (TheoryOfOperations finding 15).
-  - **DS width:** three clocks (187 ns), about today's length.
+  - **DS width:** four clocks (250 ns), F2 to F6, in reads and writes alike. It was three clocks until 11 Dec 2026 (cycle time, below).
   - **Reads:** DS stays high through the CPU's latch edge, because the RTC only drives data while DS is high.
   - **Writes:** DS falls a clock before the cycle ends, while the CPU still drives the data.
-  - **Ending a read at AS instead:** IOCTRL can also end DS at AS negation, if the FPGA keeps nDEV_EN low past F5. The data would then hold to the 68030's #29. But at 16 MHz DS would fall only about when the next cycle's R/W may change (worst case by the data sheets), so the schedule keeps F5.
-  - **Check:** compare these against the DS12887 data sheet, which isn't in `datasheets/`.
+  - **Cycle time:** the DS12887 needs 385 ns (tCYC) from one DS fall to the next. A read's DS falls on its last edge, so the next access's DS can fall no sooner than its own F6, 7 clocks (437.5 ns) later. So a read takes 7 clocks and a write 8, with DS ending at F6 in both.
+    - Until 11 Dec 2026 reads took 6 clocks and writes 7, with DS ending at F5. After a read, the next DS fell 375 ns later.
+    - Lengthening reads alone isn't enough. The next access's DS has to end at F6 or later, so writes need the extra clock too.
+  - **Ending a read at AS instead:** IOCTRL can also end DS at AS negation, if the FPGA keeps nDEV_EN low past F6. The data would then hold to the 68030's #29. But at 16 MHz DS would fall only about when the next cycle's R/W may change (worst case by the data sheets), so the schedule keeps F6.
+  - **Checked against the DS12887 data sheet** (11 Dec 2026; `datasheets/DS12885-DS12C887A-RTC.pdf`, AC table on page 3, Motorola timing on page 4).
+    - Assumed: IOCTRL's outputs change about 7 ns after each falling edge. The 68030 is the 20 MHz grade (#6 25 ns, #27 4 ns). U34 and U35 take 9.5 ns to pass a signal and 16.5 ns to turn on or off.
+    - Times are in ns at 16 MHz, for the schedule above (`busctrl.v` revision 2), with F1 the first falling edge where IOCTRL sees code 5. Everything fits.
+
+| DS12887 limit | Here | Margin |
+|---|---|---|
+| tCYC, the DS period: 385 min | 437.5 when an RTC read is followed at once by another RTC access; 500 after a write. (375 after a read with the old 6-clock read.) | +52.5 |
+| PWASH, AS high: 60 min | 62.5 (one clock) between back-to-back accesses after a read; 125 after a write | +2.5, if nRTC_CS's rise and fall delays match, which the CPLD's data sheet can't promise |
+| PWEH, DS high: 125 min | 250 | +125 |
+| PWEL, DS low: 150 min | 187.5 or more | +37.5 |
+| tASED, AS fall to DS rise: 40 min | 55.5 or more | +15.5 |
+| tASD, DS fall to AS rise: 20 min | 55.5 or more | +35.5 |
+| tCS and tCH, /CS before DS rises and after it falls: 20 and 0 min | 55.5 or more, each | +35.5 |
+| tASL, address before AS falls: 30 min | 59; 38 right after an RTC read, since the RTC may drive AD0–AD7 for 80 ns after DS falls (tDHR) | +8 |
+| tAHL, address after AS falls: 10 min | 56 or more: U34 stays on until DS rises | +46 |
+| tRWS and tRWH, R/W before DS rises and after it falls: 50 and 10 min | 131 or more; 24 after a read, 87 after a write | +14 |
+| tDDR, DS rise to read data: 120 max | the data reaches the CPU by F1 + 199, and is needed by F6 − #27 = F1 + 308.5 | +109.5 |
+| tDSW, write data before DS falls: 100 min | 226.5 or more | +126.5 |
+| tDHW, write data after DS falls: 0 min | U34's turn-on time, because DS and U34's /OE are one net | a few ns, which no data sheet guarantees |
+| tRWL, /RESET (nSYS_RESET) low: 5 µs min | 32 µs (the RESET instruction) or more | met |
+
+  - **The tCYC fix (`busctrl.v` revision 2, 11 Dec 2026):**
+    - Reads are code 1-7, strobe 2-6, ack 5. Writes are code 1-7, strobe 2-6, ack 6. IOCTRL doesn't change.
+    - `tb_roscoe_top.v`'s RTC monitor checks every strobe against tCYC (both edges), PWASH, PWEH, PWEL, tASED and tASD.
+    - The testbench runs RTC accesses back to back in every order. Against the old schedule it fails a read followed by a read and a read followed by a write; with reads alone lengthened, it still fails a read followed by a write.
+  - **Two effects of the shared DS/U34 net, as on V3:**
+    - U34 turns on as DS falls. At the end of every read it fights the RTC, which may keep driving for up to 80 ns (tDHR).
+    - tDHW is met only by U34's turn-on time.
+  - **For software:** the RTC lets go of /IRQ up to 2 µs after register C is read (tIRDS). A handler that returns sooner is entered once more, and finds no flags set.
 - **Address and data multiplexing:** unchanged from today. U33 runs in Motorola mode (MOT high). While RTC_A_SEL is low, U34 drives CPU A0–A7 onto the RTC's AD bus, and nRTC_CS falling latches the address. While it is high, U34 is off and U35 (DIR = CPU_RW) carries the data. One code keeps nRTC_CS low through both phases, so the address can't be relatched mid-access.
 - **UART** (ST16C2550 at 5V: data valid 25 ns after the access starts, no data hold (tDD min 0), address hold 5 ns, /CS and /IOW at least 40 and 25 ns):
   - **(new) Reads end at AS.** The select comes on after F1 and the FPGA keeps code 7 or 8 to F3, so the AS preset ends the read. The UART then drives until AS negates, which is the 68030's hold rule #29, and the select is off before the next cycle starts.
@@ -1069,7 +1100,7 @@ The power-off and software-reset register stays at 0x3000_0202, bits 0 and 1. Th
 12. **Timing checks before layout:**
    - AS to DSACK through two translators, two header crossings and the FPGA: checked 22 Nov 2026. 0 wait states hold at 16 MHz with 2.3 ns to spare, worst case. 20 MHz doesn't fit (section 16).
    - The UART's 0-wait-state read (ST16C2550 select-to-data time).
-   - The RTC phases against the DS12887 data sheet.
+   - The RTC phases against the DS12887 data sheet: done 11 Dec 2026 (section 10, "RTC"). tCYC failed after every read (375 ns against 385), so RTC reads now take 7 clocks and writes 8 (`busctrl.v` revision 2). Everything fits.
    - Flash writes against the SST39SF040's CE#-controlled timing (section 12).
    - The SRAM's first-word STERM and the burst-step window (section 12), at the clock rate you intend to run.
    - The 68030's speed grade, from its marking: it sets the synchronous hold times (12 ns for a 20 MHz part, 8 for 25, 6 for 33 and up).
@@ -1165,7 +1196,7 @@ All are 8-bit and take 0 wait states, except writes to 0x202. Reset clears every
 |---|---|---|
 | 0x200, 0x201 | Interrupt masks, sources 15–8 and 7–0 (section 11) | read/write |
 | 0x202 | Bit 0 power-off request, bit 1 software reset | write: IOCTRL command; read: bit 0 |
-| 0x203 | FPGA design version (`FPGA_VERSION`, 0x01 for this revision) | read only |
+| 0x203 | FPGA design version (`FPGA_VERSION`: 0x02 since 11 Dec 2026; the first bitstream, of 10 Dec, read 0x01) | read only |
 | 0x204, 0x205 | Interrupt requests, sources 15–8 and 7–0 | read only |
 | 0x206 | Control: bit 0 SRAM synchronous cycles (STERM), bit 1 SRAM burst fills (CBACK) | read/write |
 | 0x207 | Scratch, no effect | read/write |
@@ -1205,13 +1236,13 @@ All are 8-bit and take 0 wait states, except writes to 0x202. Reset clears every
   - **8K-refresh parts:** 15.6 µs suits 2K/32 ms and 4K/64 ms parts. Some 64 Mbit chips on 128 MB SIMMs are 8K/64 ms and need 7.8 µs, so check the chip markings and set `REFRESH_NS` to match.
 
 **Checks: `hdl/check-hdl.ps1`**
-- **`tb_roscoe_top.v`** (9,526 checks since 23 Nov 2026) drives the whole design with a 68030 bus model. Each cycle records every output at every falling edge, where the CPU and IOCTRL sample them. The expected values are copied from this document and from BUSCTRL rev 31 / DEVMAP rev 24, not from the HDL. It covers:
+- **`tb_roscoe_top.v`** (9,596 checks since 11 Dec 2026) drives the whole design with a 68030 bus model. Each cycle records every output at every falling edge, where the CPU and IOCTRL sample them. The expected values are copied from this document and from BUSCTRL rev 31 / DEVMAP rev 24, not from the HDL. It covers:
   - every region and port width;
   - the flash and SRAM CE windows, and all 16 byte-enable cases;
   - bus errors, the timeout, FPU and breakpoint cycles;
   - interrupt acknowledge, register reads and writes, and the power register's commands;
   - the version, control and scratch registers (a walking one and zero through scratch), and reset clearing them;
-  - every row of section 10's schedule;
+  - every row of section 10's schedule, and RTC accesses back to back in every order of read and write;
   - the IORDY hold for six pulse lengths, and the fast window ignoring IORDY;
   - cards at four acknowledge delays in all three widths, with nEXP_VIO_CS and nEXP_VMEM_CS at their window edges, and the 0x3 card space below 0x3100_0000;
   - DRAM ranks and CAS lanes;
@@ -1226,13 +1257,17 @@ All are 8-bit and take 0 wait states, except writes to 0x202. Reset clears every
   - DSACK released during FPU cycles;
   - DRAM_MUX already high at the falling edge before an access's CAS falls (tASC);
   - DRAM_MUX back to the row only once every low CAS line has been low for a clock (tCAH), and an access's RAS falling only with the row back on DRAM_MUX for a clock and a half (back-to-back tASR). Both were added 23 Nov 2026 with `dramctrl.v` rev 2;
-  - the card selects asserted only while AS is, and only in their windows.
+  - the card selects asserted only while AS is, and only in their windows;
+  - the RTC's AS and DS (added 11 Dec 2026). IOCTRL's equations are applied to DEV_CODE and nDEV_EN at each falling edge, and the result is checked against the DS12887's tCYC (DS fall to fall, and rise to rise), PWASH, PWEH, PWEL, tASED and tASD.
 - **Planted bugs:** 35 bugs are planted in copies of the design, and 34 are caught. The odd one out (the acknowledge vector not held after R2) can't be seen, because an acknowledge always ends at 0 wait states, so only the value at R2 reaches the CPU.
   - Three more (23 Nov 2026) for DRAM_MUX's return to the row are all caught:
     - rev 1's F4, by the new expected value at F4 and the row-setup monitor;
     - F2, too early, by the column-hold monitor;
     - DRAM_MUX on the rising edge, by the tASC monitor.
   - Two needed new monitors: a RAS running straight from a refresh into an access, and (2026-11-22) DRAM_MUX moved to the rising edge, which breaks tASC.
+  - Two more (11 Dec 2026), both caught by the RTC monitor's tCYC check:
+    - the old RTC schedule (6-clock reads);
+    - reads lengthened with writes left at 7 clocks.
   - The ten for the register map and card windows (22 Nov 2026) were all caught by the tests above. They cover wrong window edges, a 2 MB VMEM window, a select not cut at AS, the old "acknowledge at once" for 0x3, and register bits lost, stuck or surviving reset.
   - Another, an nFPU_CS that ignored FC, was retired with the FPGA's nFPU_CS.
 - **Implementation:** synthesis, place and route against `roscoe_busctrl_au.xdc` and `roscoe_timing.xdc`. Every one of the 101 ports landed on its planned ball.

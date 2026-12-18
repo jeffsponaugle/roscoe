@@ -1,6 +1,6 @@
 # Roscoe V4: how to build
 
-**Version 0.12, 10 Dec 2026.** This guide grows one phase at a time as the first board is built. Each phase has:
+**Version 0.13, 11 Dec 2026.** This guide grows one phase at a time as the first board is built. Each phase has:
 * its parts, with the values in `schematic/RoscoeMainboardV4Final.net`;
 * how to fit them;
 * how to test the result before going on.
@@ -425,7 +425,8 @@ J8's shunt holds PROGRAM_B low, so the FPGA stays blank whatever its flash holds
 
 ### 3.5 Load the Roscoe bitstream
 
-- [ ] **The bitstream is `fpga/bitstream/roscoe_top_2026-12-10.bin`,** built on 10 Dec 2026 from `fpga/hdl`. The .txt beside it lists the files it was built from and the checks it passed.
+- [ ] **The bitstream is `fpga/bitstream/roscoe_top_2026-12-11.bin`,** built on 11 Dec 2026 from `fpga/hdl`. The .txt beside it lists the files it was built from and the checks it passed. Its version register (0x3000_0203) reads 0x02.
+  * It replaces the build of 10 Dec (version 0x01), whose RTC cycles were a clock too short for the DS12887. If the Au already holds that one, write this one over it.
   * It's built for 64 and 128 MB SIMMs (`RANK_64MB` = 1), so J3 goes on 1-2 once DRAM is fitted. A 16 or 32 MB SIMM needs J3 on 2-3 and a build with `RANK_64MB` = 0 (NextPCB 5).
   * Not in it yet: the SRAM's synchronous cycles and bursts, and the new PTC (NextPCB 10). This phase doesn't need them.
   * **To rebuild it after an HDL change,** run `fpga/hdl/check-hdl.ps1` until it prints PASS. It leaves the routed design in `%TEMP%\roscoe-check-hdl\impl\routed.dcp`. In Vivado's Tcl console, `open_checkpoint` that file and run `write_bitstream -force -bin_file roscoe_top.bit`, which writes the .bin too.
@@ -635,3 +636,4 @@ The rest of IOCTRL needs the FPGA: releasing reset 64 us after DONE rises, the d
 | 0.10 | 10 Dec 2026 | **Phase 1: leave C21 out.** Fitted, it turned main power off at each press of the reset button; taking it off cured it (Jeff). 1.5 now checks that reset leaves main power on, with the reset line's timing (0.15 s in, 0.3 s out), and 1.6 has the symptom.<br>**Phase 3:** R47, reset's pull-up, is now a Phase 3 part. 3.3 tests it: J25 off releases reset, the button lights D1 while held, main power stays on, and power-up reset works. Jeff's checks: +5V at J13 pin 119 before the Au goes in (3.3) and under its load (3.4), an optional sweep of J13 for stray supply, and the FPGA's 16 MHz clock at R2 (3.4). 3.8 has the new symptoms. |
 | 0.11 | 10 Dec 2026 | **Phase 4: IOCTRL (U11).** U11 is programmed first with a test program, `fpga/ioctrl/IOCTRL_TEST_REV1` (new). D1 blinks once a second while every checked input reads right, and four times a second if one doesn't. Each output toggles at its own frequency, 61 Hz to 41.7 kHz, for a meter at the far end of its trace. Then IOCTRL_REV1 goes in: it holds reset while the FPGA is blank. Both JEDs, and ATMISP chain files copied from V3's PTC one, are in `fpga/ioctrl`. R144 and R145, the pull-ups on CPU_RW and nCPU_AS, weren't in the guide before.<br>**Phase 3:** D15 is now a Phase 3 part: J25 and the reset button hold reset through it. |
 | 0.12 | 10 Dec 2026 | **3.5:** the first Roscoe bitstream, `fpga/bitstream/roscoe_top_2026-12-10.bin` (new), built for J3 on 1-2. How to rebuild it after an HDL change, and a check that the Au loads it from its flash. |
+| 0.13 | 11 Dec 2026 | **3.5:** the bitstream is now `fpga/bitstream/roscoe_top_2026-12-11.bin` (version 0x02). RTC reads and writes each take a clock more, for the DS12887's 385 ns cycle time. It replaces the 10 Dec build. |

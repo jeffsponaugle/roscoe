@@ -1,0 +1,37 @@
+Roscoe video card, phase 1: HDMI test for an Alchitry Pt V2 with an Hd V2 on top.
+Built 17 Dec 2026 with Vivado 2026.2, for the XC7A100T-2FGG484. It hasn't run on hardware yet.
+
+docs/VideoCard.md 15.1 says how to use it and what it should show.
+
+Files
+  hdmi_test_2026-12-17.bin   For Alchitry's loader. Load the FPGA only; the test doesn't need the flash.
+                             SHA-256 59dfd5c82bf32a7c6f5969628539f2a2b2635e1130ebca6f9fe0e3bda21ca735
+  hdmi_test_2026-12-17.bit   The same data with Vivado's header (140 bytes), for Vivado's hardware manager.
+
+Built from (SHA-256 of each file as built)
+  fpga/video/pixclk.v                                        2bac74ece9c814999fe36026f05b9edd004fb1bee6f0a86b896dba83b475c1b6
+  fpga/video/video_timing.v                                  f9372609d0773f2545a65bed3d67ee5d36fa397534caa461f40fc261fd88f8ac
+  fpga/video/testcard.v                                      ed205bd2e95eca494caa5f6f3948ef9aa45042e3b9cd3b83c5d7e43f4b249157
+  fpga/video/uart_rx.v                                       4fe8c03ca77ed41bb5fd8b86c96b44a3475c3fb336c6abf51cbe3a94890a2193
+  fpga/video/hdmi_test_top.v                                 df15846bd9e2e2a4d220cff9b93df3024ce51a53e061a0cf58bce0572f18c98b
+  fpga/video/hdmi_test.xdc                                   ce169552d3611003a66465cbe9d50e69a05a04bd8fab73c197d98ff49982889c
+  Project F's library, MIT licence, used as it is (fpga/projectf/projf-explore-main/lib):
+  display/tmds_encoder_dvi.sv                                267743f40fc02c0f0f146c32a28a280a7af9623265ebb643014b7c2c74b53fae
+  display/xc7/dvi_generator.sv                               166c6e6071ca1edc02ac0259c5a96b3737e8be8b82dd9c84a434718a610dec87
+  display/xc7/oserdes_10b.sv                                 41412ac2aebfcae211f6f5371a0b76595bcb4bdf2f4868963a700a204b53a6d0
+  display/xc7/tmds_out.sv                                    010e3b56e95e6204be15995e7c742622118c00e5471a3860dab417b4cd9bf924
+  essential/xc7/async_reset.sv                               b539c508c18ea98c1f0bca69abea12f0d3469fd2787818475d24e32ba86f3751
+
+How it was built
+  fpga/video/check-video.ps1: PASS. It leaves the bitstream in its work folder (%TEMP%\roscoe-check-video\impl
+  unless -WorkDir says otherwise).
+    tb_testcard, tb_pixclk and tb_hdmi_test pass (docs/VideoCard.md 14.1).
+    21 ports on the balls the XDC gives; 518 LUTs, 320 flip-flops, no block RAM; no DRC findings.
+    Worst setup slack 4.800 ns, hold 0.121 ns. On the pixel clock at 65 MHz: 7.485 and 0.121.
+    Timed as a -1 part, the same placement and routing has 3.650 and 0.122.
+
+Settings (hdmi_test_top.v's parameters, all defaults)
+  ROUND_BITS 30: 10.7 seconds in each resolution when it goes round by itself.
+  DEBOUNCE_BITS 20: the button has to be steady for 10.5 ms.
+  CLKS_PER_BIT 868: serial at 115,200 baud, 8N1.
+  Configuration (hdmi_test.xdc): Master SPI x4 at 33 MHz, CFGBVS = VCCO, 3.3 V, compressed.
